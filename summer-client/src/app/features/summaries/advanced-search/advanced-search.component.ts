@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, output, signal, untracked, viewChildren } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -99,6 +99,7 @@ export class AdvancedSearchComponent {
   readonly queryChange = output<IQueryGroup | undefined>();
   /** A saved query was picked to build on: its tree is now in the builder; the parent takes its text and filters. */
   readonly loaded = output<IQuery>();
+  private readonly wordInputs = viewChildren(CapsuleWordsInputComponent);
 
   readonly saveOpen = signal(false);
   readonly saveName = signal('');
@@ -274,6 +275,8 @@ export class AdvancedSearchComponent {
   }
 
   submit() {
+    // Words typed but not yet turned into chips count too.
+    for (const w of this.wordInputs()) w.commit();
     const problem = treeRegexProblem(this.query());
     if (problem) {
       this.message.error(problem);

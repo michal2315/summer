@@ -1,7 +1,7 @@
 @use 'tokens' as *;
 
 // Global (ViewEncapsulation.None): everything is scoped under .pouch-editor.
-$chip: #c2571b; // $orange-strong, as hex for rgba()
+$chip: $orange-strong-hex;
 $chip-bg: $orange-50-hex;
 $repeat: $primary-orange-hex;
 

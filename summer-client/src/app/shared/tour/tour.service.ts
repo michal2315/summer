@@ -6,7 +6,7 @@ import { StorageService } from '../../core/storage/storage.service';
 import { AltKeysService } from '../keyboard/alt-keys.service';
 import { FINISH_STEP, FULL_TOUR, NEW_DAYS, TOUR_TOPICS, TourContext, TourStep, TourTopic, WELCOME_STEP } from './tour-spec';
 
-const KEYS = { done: 'tour.done', seen: 'tour.seen', nudged: 'tour.nudged' };
+const KEYS = { done: 'tour.done', seen: 'tour.seen' };
 
 const frame = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 
@@ -45,7 +45,6 @@ export class TourService {
 
   /** The element the hub opens next to; null = hub closed. */
   readonly hubAnchor = signal<HTMLElement | null>(null);
-  readonly nudgeOpen = signal(false);
 
   readonly ctx: TourContext = {
     go: async (path, exact) => {
@@ -69,7 +68,6 @@ export class TourService {
 
   start(steps: TourStep[]) {
     this.closeHub();
-    this.nudgeOpen.set(false);
     if (!steps.length) return;
     this.dir = 1;
     this.index.set(0);
@@ -77,7 +75,6 @@ export class TourService {
   }
 
   startNew() {
-    this.storage.set(KEYS.nudged, true, 'session');
     this.start(this.unseenNew());
   }
 
@@ -90,19 +87,11 @@ export class TourService {
     this.start(topic.steps);
   }
 
-  /** First visit → the full tour (returns true). Otherwise offers unseen new steps, once per session. */
+  /** First visit → the full tour (returns true). */
   greet(): boolean {
-    if (!this.storage.get<boolean>(KEYS.done)) {
-      this.welcome();
-      return true;
-    }
-    if (this.unseenNew().length && !this.storage.get<boolean>(KEYS.nudged, 'session')) this.nudgeOpen.set(true);
-    return false;
-  }
-
-  dismissNudge() {
-    this.storage.set(KEYS.nudged, true, 'session');
-    this.nudgeOpen.set(false);
+    if (this.storage.get<boolean>(KEYS.done)) return false;
+    this.welcome();
+    return true;
   }
 
   go(delta: 1 | -1) {

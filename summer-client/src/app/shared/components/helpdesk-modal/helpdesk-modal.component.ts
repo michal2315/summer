@@ -12,6 +12,8 @@ import { APP_CONFIG } from '../../../core/config/app-config';
 })
 export class HelpdeskModalComponent {
   private readonly config = inject(APP_CONFIG);
+  /** Sunny team's phone line. */
+  readonly phone = '89444';
   readonly options = [
     { label: 'עזרה', hint: 'משהו לא עובד? צוות סאני ישמח לעזור', icon: 'customer-service', url: this.config.helpdeskUrl },
     { label: 'הצעות', hint: 'רעיון לשיפור או פיצ׳ר חדש', icon: 'bulb', url: this.config.suggestionsUrl },

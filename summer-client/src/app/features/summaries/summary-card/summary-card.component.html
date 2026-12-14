@@ -4,7 +4,6 @@
   class="card"
   role="article"
   [attr.aria-label]="s.title"
-  [class.sumaroon]="!!s.parent"
   [attr.draggable]="placeable() ? 'true' : null"
   (dragstart)="placeable() && onDragStart($event)"
   (click)="onCardClick($event)"
@@ -19,11 +18,6 @@
         <span class="range">· {{ s.rangeStart | dateFormat: 'dd/MM/yyyy' }} – {{ s.rangeEnd | dateFormat: 'dd/MM/yyyy' }}</span>
       }
     </div>
-  }
-  @if (showParent() && s.parent; as p) {
-    <button type="button" class="running-strip" (click)="openParent(p._id)" [nz-tooltip]="'פתיחת תמצית הרצף'">
-      <span nz-icon nzType="unordered-list"></span> תמציתונית מתוך <span class="parent-title">{{ p.title }}</span>
-    </button>
   }
   <div class="head">
     @if (selectable()) {
@@ -128,7 +122,9 @@
   @if (s.kind === K.Running && s.sumaroonPreview?.length) {
     <ol class="sumaroon-preview" aria-label="תמציתוניות">
       @for (x of s.sumaroonPreview; track x._id; let i = $index) {
-        <li><span class="n">{{ i + 1 }}</span><span class="t">{{ x.title }}</span></li>
+        <li>
+          <span class="n">{{ i + 1 }}</span><span class="d">{{ x.date | dateFormat: 'dd/MM' }}</span><span class="t" [innerHTML]="x.text | highlight: search() : T.Content"></span>
+        </li>
       }
       @if ((s.sumaroonCount ?? 0) > s.sumaroonPreview!.length) {
         <li class="more">ועוד {{ (s.sumaroonCount ?? 0) - s.sumaroonPreview!.length }}</li>

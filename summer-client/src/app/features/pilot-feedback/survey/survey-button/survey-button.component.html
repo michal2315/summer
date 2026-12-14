@@ -1,0 +1,82 @@
+<button
+  type="button"
+  class="feedback-fab survey-fab"
+  [class.has-dot]="!done()"
+  nz-tooltip
+  [nzTooltipTitle]="title"
+  nzTooltipPlacement="right"
+  [attr.aria-label]="title"
+  data-feedback-hide
+  data-feedback-ignore
+  (click)="open.set(true)"
+>
+  <span nz-icon nzType="form" class="feedback-fab-icon"></span>
+</button>
+
+<nz-modal [nzVisible]="open()" [nzTitle]="title" [nzWidth]="620" [nzMaskClosable]="false" [nzFooter]="footer" (nzOnCancel)="open.set(false)">
+  <ng-container *nzModalContent>
+    <div class="survey" data-feedback-ignore>
+      <div class="intro">{{ intro }}</div>
+      @if (done()) {
+        <div class="done-note">כבר מילאתם את הסקר — אפשר למלא שוב אם משהו השתנה.</div>
+      }
+
+      @for (q of questions; track q.id; let i = $index) {
+        <div class="question" [id]="'survey-q-' + q.id" [class.missing]="showMissing() && missing().includes(q.id)">
+          <div class="q-text" role="heading" aria-level="3">
+            <span class="q-num">{{ i + 1 }}.</span> {{ q.text }}
+            @if (q.required) {
+              <span class="required" aria-label="חובה">*</span>
+            }
+          </div>
+          @if (q.hint) {
+            <div class="q-hint">{{ q.hint }}</div>
+          }
+
+          @switch (q.type) {
+            @case ('rating') {
+              <div class="scale" role="radiogroup" [attr.aria-label]="q.text">
+                @for (n of ratings; track n) {
+                  <button type="button" class="pill num" role="radio" [attr.aria-checked]="value(q) === n" [class.on]="value(q) === n" (click)="set(q, n)">{{ n }}</button>
+                }
+              </div>
+              <div class="ends"><span>{{ q.low }}</span><span>{{ q.high }}</span></div>
+            }
+            @case ('nps') {
+              <div class="scale nps" role="radiogroup" [attr.aria-label]="q.text">
+                @for (n of nps; track n) {
+                  <button type="button" class="pill num" role="radio" [attr.aria-checked]="value(q) === n" [class.on]="value(q) === n" (click)="set(q, n)">{{ n }}</button>
+                }
+              </div>
+              <div class="ends"><span>{{ q.low }}</span><span>{{ q.high }}</span></div>
+            }
+            @case ('choice') {
+              <div class="options" role="radiogroup" [attr.aria-label]="q.text">
+                @for (o of q.options; track o) {
+                  <button type="button" class="pill" role="radio" [attr.aria-checked]="value(q) === o" [class.on]="value(q) === o" (click)="set(q, o)">{{ o }}</button>
+                }
+              </div>
+            }
+            @case ('multi') {
+              <div class="options" role="group" [attr.aria-label]="q.text">
+                @for (o of q.options; track o) {
+                  <button type="button" class="pill" [attr.aria-pressed]="picked(q, o)" [class.on]="picked(q, o)" (click)="toggle(q, o)">{{ o }}</button>
+                }
+              </div>
+            }
+            @case ('text') {
+              <textarea nz-input rows="3" maxlength="5000" [attr.aria-label]="q.text" [ngModel]="value(q) ?? ''" (ngModelChange)="set(q, $event)"></textarea>
+            }
+          }
+        </div>
+      }
+    </div>
+  </ng-container>
+  <ng-template #footer>
+    @if (showMissing() && missing().length) {
+      <span class="footer-missing">נשארו {{ missing().length }} שאלות חובה</span>
+    }
+    <button nz-button type="button" (click)="open.set(false)">אחר כך</button>
+    <button nz-button nzType="primary" type="button" [nzLoading]="sending()" (click)="send()">שליחה</button>
+  </ng-template>
+</nz-modal>

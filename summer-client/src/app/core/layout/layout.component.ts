@@ -3,6 +3,8 @@ import { WhatsNewService } from '../../shared/components/whats-new';
 import { TourService } from '../../shared/tour/tour.service';
 import { RouterOutlet } from '@angular/router';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
+import { PilotWidgetsComponent } from '../../features/pilot-feedback/pilot-widgets/pilot-widgets.component';
+import { APP_CONFIG } from '../config/app-config';
 import { StorageService } from '../storage/storage.service';
 import { SideNavComponent } from './side-nav/side-nav.component';
 
@@ -12,7 +14,7 @@ const DEFAULT_WIDTH = 280;
 
 @Component({
   selector: 'app-layout',
-  imports: [NzLayoutModule, RouterOutlet, SideNavComponent],
+  imports: [NzLayoutModule, RouterOutlet, SideNavComponent, PilotWidgetsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './layout.component.html',
   styleUrl: './layout.component.scss',
@@ -20,6 +22,8 @@ const DEFAULT_WIDTH = 280;
 export class LayoutComponent {
   private readonly storage = inject(StorageService);
   readonly collapsed = signal(false);
+  /** Pilot week only: feedback and survey buttons, 👍/👎 card. */
+  readonly feedback = inject(APP_CONFIG).features.feedback;
   /** Side nav width (drag the handle; persisted). */
   readonly width = signal(DEFAULT_WIDTH);
 

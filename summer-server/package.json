@@ -17,6 +17,8 @@
     "db:migrate": "ts-node -r tsconfig-paths/register src/database/cli/migrate.ts",
     "db:seed": "ts-node -r tsconfig-paths/register src/database/cli/seed.ts",
     "db:seed:load": "ts-node -r tsconfig-paths/register src/database/cli/seed-load.ts",
+    "files:clean": "ts-node -r tsconfig-paths/register src/database/cli/clean-files.ts",
+    "feedback:export": "ts-node -r tsconfig-paths/register src/pilot-feedback/export-feedback.ts",
     "mail:test": "ts-node -r tsconfig-paths/register src/notifications/cli/send-test-mail.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "jest --runInBand"

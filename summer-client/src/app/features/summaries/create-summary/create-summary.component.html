@@ -15,77 +15,34 @@
     </div>
   }
 
-  <!-- 1. What: kind and, for a sumaroon, its running summary -->
-  @if (!isEdit() || kind() === K.Sumaroon) {
+  <!-- 1. What: the kind -->
+  @if (!isEdit()) {
     <div class="section">
       <div class="section-title" role="heading" aria-level="2"><span nz-icon nzType="appstore"></span> מה כותבים?</div>
 
-      @if (!isEdit()) {
-        <nz-radio-group formControlName="kind" nzButtonStyle="solid" aria-label="סוג התמצית">
-          @for (k of kinds; track k) {
-            <label nz-radio-button [nzValue]="k">{{ kindLabel[k] }}</label>
-          }
-        </nz-radio-group>
-        <div class="muted hint">
-          @switch (kind()) {
-            @case (K.Running) {
-              סדרה ממוקדת (למשל "ספר 1, פרק 3") עם טווח תאריכים. אין לה תוכן משלה — התמציתוניות הן התוכן, ולכן כותבים כאן לפחות אחת.
-            }
-            @case (K.Sumaroon) {
-              @if (liteSumaroon()) {
-                רשומה קצרה בתוך תמצית רצף: רק תאריך, קישור ותוכן — כל השאר מגיע מתמצית הרצף.
-              } @else {
-                חלק אחד מתוך תמצית רצף — יורש ממנה את סוג התוכן, התגיות וההרשאות.
-              }
-            }
-            @default {
-              תמצית רגילה, שאפשר לסדר בתיקייה.
-            }
-          }
-        </div>
-      }
-
-      @if (kind() === K.Sumaroon) {
-        <nz-form-item class="parent">
-          <nz-form-label nzRequired>תמצית רצף</nz-form-label>
-          <nz-form-control nzErrorTip="חובה לבחור תמצית רצף">
-            <nz-select
-              formControlName="parent"
-              nzShowSearch
-              nzServerSearch
-              nzPlaceHolder="חיפוש תמצית רצף לפי כותרת"
-              [nzDisabled]="isEdit()"
-              (nzOnSearch)="onParentSearch($event)"
-            >
-              @for (p of parentOptions(); track p._id) {
-                <nz-option [nzValue]="p._id" [nzLabel]="p.title" />
-              }
-            </nz-select>
-          </nz-form-control>
-        </nz-form-item>
-        @if (parentInfo(); as p) {
-          <div class="inherited">
-            <span class="muted">טווח: {{ p.rangeStart | dateFormat: 'dd/MM/yyyy' }} – {{ p.rangeEnd | dateFormat: 'dd/MM/yyyy' }}</span>
-            <span class="muted">יורשת:</span>
-            @for (l of p.labels; track l.name) {
-              <span class="chip">{{ l.name }}</span>
-            }
-            @for (perm of p.permissions; track perm._id) {
-              <span class="chip"><span class="dot" [style.background]="perm.color"></span>{{ perm.name }}</span>
-            }
-          </div>
+      <nz-radio-group formControlName="kind" nzButtonStyle="solid" aria-label="סוג התמצית">
+        @for (k of kinds; track k) {
+          <label nz-radio-button [nzValue]="k">{{ kindLabel[k] }}</label>
         }
-      }
+      </nz-radio-group>
+      <div class="muted hint">
+        @switch (kind()) {
+          @case (K.Running) {
+            סדרה ממוקדת (למשל "ספר 1, פרק 3") עם טווח תאריכים. אין לה תוכן משלה — התמציתוניות הן התוכן, ולכן כותבים כאן לפחות אחת.
+          }
+          @default {
+            תמצית רגילה, שאפשר לסדר בתיקייה.
+          }
+        }
+      </div>
     </div>
   }
 
-  <!-- 2. Details: content type and its fields, event date/time (or the running summary's range), link, department -->
+  <!-- 2. Details: content type and its fields, event date/time (or the running summary's range), department -->
   <div class="section">
     <div class="section-title" role="heading" aria-level="2"><span nz-icon nzType="calendar"></span> פרטים</div>
-    <!-- A small sumaroon takes its content type (and its fields) from the running summary: only date and link here. -->
-    @if (!liteSumaroon()) {
     <div class="field-label" id="type-label"><span class="req" aria-hidden="true">*</span> סוג תוכן</div>
-    <div class="types" role="radiogroup" aria-labelledby="type-label" [class.no-selection-error]="submitted() && c.contentType.invalid" [class.locked]="contentTypeLocked()">
+    <div class="types" role="radiogroup" aria-labelledby="type-label" [class.no-selection-error]="submitted() && c.contentType.invalid">
       @for (t of contentTypes.list(); track t._id) {
         <button
           type="button"
@@ -93,16 +50,12 @@
           class="type-chip"
           [class.selected]="c.contentType.value === t._id"
           [attr.aria-checked]="c.contentType.value === t._id"
-          [disabled]="contentTypeLocked() && c.contentType.value !== t._id"
           (click)="pickContentType(t)"
         >
           <app-content-type-icon [type]="t" /> {{ t.displayName }}
         </button>
       }
     </div>
-    @if (contentTypeLocked()) {
-      <div class="muted hint">{{ kind() === K.Sumaroon ? 'סוג התוכן נקבע לפי תמצית הרצף' : 'לא ניתן לשנות סוג תוכן כשיש תמציתוניות' }}</div>
-    }
     @if (submitted() && c.contentType.invalid) {
       <div class="error-text">חובה לבחור סוג תוכן</div>
     }
@@ -147,7 +100,6 @@
         </nz-form-item>
       }
     </div>
-    }
 
     <div class="grid">
       @if (kind() === K.Running) {
@@ -159,46 +111,32 @@
         </nz-form-item>
       } @else {
         <nz-form-item>
-          <nz-form-label [nzRequired]="kind() === K.Sumaroon">תאריך האירוע</nz-form-label>
-          <nz-form-control nzErrorTip="חובה לבחור תאריך בתוך טווח תמצית הרצף">
-            <nz-date-picker formControlName="eventDate" nzFormat="dd/MM/yyyy" [nzDisabledDate]="outsideParentRange" />
+          <nz-form-label>תאריך האירוע</nz-form-label>
+          <nz-form-control>
+            <nz-date-picker formControlName="eventDate" nzFormat="dd/MM/yyyy" />
           </nz-form-control>
         </nz-form-item>
-        @if (!liteSumaroon()) {
-          <nz-form-item>
-            <nz-form-label>שעה</nz-form-label>
-            <nz-form-control><nz-time-picker formControlName="eventSecTime" nzFormat="HH:mm" nzPlaceHolder="בחירת שעה" /></nz-form-control>
-          </nz-form-item>
-        }
-      }
-      @if (kind() === K.Sumaroon) {
         <nz-form-item>
-          <nz-form-label nzFor="link">קישור</nz-form-label>
-          <nz-form-control nzErrorTip="קישור צריך להתחיל ב-http:// או https://">
-            <input nz-input id="link" formControlName="link" placeholder="https://" dir="ltr" />
-          </nz-form-control>
+          <nz-form-label>שעה</nz-form-label>
+          <nz-form-control><nz-time-picker formControlName="eventSecTime" nzFormat="HH:mm" nzPlaceHolder="בחירת שעה" /></nz-form-control>
         </nz-form-item>
       }
-      @if (!liteSumaroon()) {
-        <nz-form-item>
-          <nz-form-label nzFor="department">מחלקה / פקולטה</nz-form-label>
-          <nz-form-control><input nz-input id="department" formControlName="department" /></nz-form-control>
-        </nz-form-item>
-      }
+      <nz-form-item>
+        <nz-form-label nzFor="department">מחלקה / פקולטה</nz-form-label>
+        <nz-form-control><input nz-input id="department" formControlName="department" /></nz-form-control>
+      </nz-form-item>
     </div>
   </div>
 
-  <!-- 3. Content: title + body (a small sumaroon has no title: it's made from the content) -->
+  <!-- 3. Content: title + body -->
   <div class="section">
     <div class="section-title" role="heading" aria-level="2"><span nz-icon nzType="file-text"></span> תוכן</div>
-    @if (!liteSumaroon()) {
-      <nz-form-item>
-        <nz-form-label nzRequired nzFor="title">כותרת</nz-form-label>
-        <nz-form-control nzErrorTip="חובה למלא כותרת">
-          <input nz-input id="title" formControlName="title" placeholder="כותרת התמצית" />
-        </nz-form-control>
-      </nz-form-item>
-    }
+    <nz-form-item>
+      <nz-form-label nzRequired nzFor="title">כותרת</nz-form-label>
+      <nz-form-control nzErrorTip="חובה למלא כותרת">
+        <input nz-input id="title" formControlName="title" placeholder="כותרת התמצית" />
+      </nz-form-control>
+    </nz-form-item>
     <!-- A running summary has no content of its own: its sumaroons (below, when it's new) are the content. -->
     @if (kind() !== K.Running) {
       <nz-form-item>
@@ -222,7 +160,7 @@
     <div class="section" formArrayName="sumaroons">
       <div class="section-title" role="heading" aria-level="2"><span nz-icon nzType="unordered-list"></span> תמציתוניות</div>
       <div class="muted hint">
-        {{ liteStyle() ? 'כל תמציתונית היא רק תאריך, קישור ותוכן' : 'כל תמציתונית עם כותרת, תאריך, קישור ותוכן' }} — סוג התוכן, התגיות וההרשאות מגיעים מתמצית הרצף. צריך לפחות אחת.
+        כל תמציתונית היא רק תאריך, קישור ותוכן — כל השאר (סוג התוכן, התגיות, ההרשאות) של תמצית הרצף. צריך לפחות אחת.
       </div>
       @for (row of c.sumaroons.controls; track row; let i = $index) {
         <div class="inline-sumaroon" [formGroupName]="i" role="group" [attr.aria-label]="'תמציתונית ' + (i + 1)">
@@ -236,14 +174,6 @@
               </button>
             }
           </div>
-          @if (!liteStyle()) {
-            <nz-form-item>
-              <nz-form-label nzRequired [nzFor]="'st-' + i">כותרת</nz-form-label>
-              <nz-form-control nzErrorTip="חובה למלא כותרת">
-                <input nz-input [id]="'st-' + i" formControlName="title" placeholder="כותרת התמציתונית" />
-              </nz-form-control>
-            </nz-form-item>
-          }
           <div class="grid">
             <nz-form-item>
               <nz-form-label nzRequired>תאריך</nz-form-label>
@@ -277,8 +207,7 @@
     </div>
   }
 
-  <!-- 4. Sharing & organizing: permissions, tagged users, labels, folder (a small sumaroon has none of its own) -->
-  @if (!liteSumaroon()) {
+  <!-- 4. Sharing & organizing: permissions, tagged users, labels, folder -->
   <div class="section">
     <div class="section-head">
       <div class="section-title" role="heading" aria-level="2"><span nz-icon nzType="team"></span> שיתוף ושיוך</div>
@@ -330,9 +259,9 @@
     }
     <div class="grid">
       <nz-form-item>
-        <nz-form-label [nzRequired]="kind() !== K.Sumaroon">{{ kind() === K.Sumaroon ? 'הרשאות נוספות' : 'הרשאות' }}</nz-form-label>
+        <nz-form-label nzRequired>הרשאות</nz-form-label>
         <nz-form-control nzErrorTip="חובה לבחור הרשאה">
-          <nz-select formControlName="permissions" nzMode="multiple" [nzPlaceHolder]="kind() === K.Sumaroon ? 'בנוסף להרשאות של תמצית הרצף' : 'בחרו למי לתת הרשאות'" nzShowSearch [nzCustomTemplate]="permTag">
+          <nz-select formControlName="permissions" nzMode="multiple" nzPlaceHolder="בחרו למי לתת הרשאות" nzShowSearch [nzCustomTemplate]="permTag">
             @for (p of sortedPermissions(); track p._id) {
               <nz-option nzCustomContent [nzValue]="p._id" [nzLabel]="p.name">
                 <span class="opt">
@@ -435,7 +364,7 @@
     </div>
     <div class="grid">
       <nz-form-item>
-        <nz-form-label [nzRequired]="kind() !== K.Sumaroon">{{ kind() === K.Sumaroon ? 'תגיות נוספות' : 'תגיות' }}</nz-form-label>
+        <nz-form-label nzRequired>תגיות</nz-form-label>
         <nz-form-control nzErrorTip="חובה להוסיף לפחות תגית אחת">
           <nz-select
             formControlName="labels"
@@ -463,8 +392,6 @@
         </nz-form-control>
       </nz-form-item>
 
-      <!-- A sumaroon lives only inside its running summary: no folder. -->
-      @if (kind() !== K.Sumaroon) {
         <nz-form-item>
           <nz-form-label nzFor="folders" [nzRequired]="folderRequired()">תיקיות</nz-form-label>
           <nz-form-control nzErrorTip="לסוג 'כללי' חובה לבחור תיקייה" [nzExtra]="folderHint()">
@@ -496,13 +423,10 @@
             </ng-template>
           </nz-form-control>
         </nz-form-item>
-      }
     </div>
   </div>
-  }
 
-  <!-- 5. More: notes, extra fields, files (not for a small sumaroon) -->
-  @if (!liteSumaroon()) {
+  <!-- 5. More: notes, extra fields, files -->
   <div class="section">
     <div class="section-title" role="heading" aria-level="2"><span nz-icon nzType="paper-clip"></span> נוספים ונספחים</div>
 
@@ -563,7 +487,6 @@
       </div>
     </nz-upload>
   </div>
-  }
 
   <!-- Sticky action bar: what's still missing, then save -->
   <div class="actions">

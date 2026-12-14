@@ -11,9 +11,13 @@ import { ExcelService } from './excel.service';
 import { FieldSummariesController } from './field-summaries.controller';
 import { NotificationFeedController } from './notification-feed.controller';
 import { FilesService } from './files.service';
+import { SumaroonsController } from './sumaroons.controller';
+import { SumaroonsRepository } from './sumaroons.repository';
+import { SumaroonsService } from './sumaroons.service';
 import { SummariesController } from './summaries.controller';
 import { SummariesRepository } from './summaries.repository';
 import { SummariesService } from './summaries.service';
+import { TrashPurger } from './trash-purger';
 import { WordService } from './word.service';
 
 /** Quill content (with inline images) arrives as a multipart text field, so allow it to be large. */
@@ -34,8 +38,9 @@ const MAX_PAYLOAD_FIELD_BYTES = 25 * 1024 * 1024;
       }),
     }),
   ],
-  controllers: [SummariesController, FieldSummariesController, NotificationFeedController],
-  providers: [SummariesRepository, SummariesService, FilesService, ExcelService, WordService],
+  // SumaroonsController first: SummariesController's `GET summary/:id/:isMine` would take its list route.
+  controllers: [SumaroonsController, SummariesController, FieldSummariesController, NotificationFeedController],
+  providers: [SummariesRepository, SummariesService, SumaroonsRepository, SumaroonsService, FilesService, ExcelService, WordService, TrashPurger],
   exports: [SummariesService, SummariesRepository],
 })
 export class SummariesModule {}

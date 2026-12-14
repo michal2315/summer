@@ -219,7 +219,7 @@
           </div>
         }
         @case ('list') {
-          <nz-select nzMode="tags" nzSize="small" nzPlaceHolder="ערכים + Enter" [nzOpen]="false" [ngModel]="c.values" (ngModelChange)="update(c, { values: $event })" aria-label="ערכים" />
+          <app-capsule-words-input placeholder="ערכים + Enter" [capsules]="false" [ngModel]="c.values" (ngModelChange)="update(c, { values: $event })" />
         }
         @case ('value') {
           @switch (c.field) {

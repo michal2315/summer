@@ -10,9 +10,8 @@
 .unread-toggle .dot { width: 8px; height: 8px; border-radius: 50%; background: $primary-pink; }
 .unread-toggle.on { background: $primary-pink; border-color: $primary-pink; }
 .unread-toggle.on .dot { background: $white; }
-.feed-header { display: flex; align-items: center; gap: 6px; min-height: 32px; }
-.feed-title { font-weight: 700; }
-.feed-rule { color: $orange-strong; }
+.kinds { align-items: center; }
+.rule-filter { background: $primary-orange; border-color: $primary-orange; }
 .spacer { flex: 1; }
 .items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Summer pilot feedback</title>
+    <link rel="icon" href="/summy-pilot.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="top">
+      <div class="brand"><img class="brand-logo" src="/summy-pilot.svg" alt="" width="40" height="40" /><span>Summer pilot feedback</span></div>
+      <div class="nav" id="nav" role="tablist" aria-label="Pages">
+        <button type="button" class="nav-btn" data-page="feedback">Feedback</button>
+        <button type="button" class="nav-btn" data-page="errors">Errors &amp; frustration</button>
+        <button type="button" class="nav-btn" data-page="reactions">Reactions</button>
+        <!-- Survey is hidden for now (the app hides its button too): remove hidden to bring it back. -->
+        <button type="button" class="nav-btn" data-page="survey" hidden>Survey</button>
+      </div>
+      <div class="counts" id="counts"></div>
+      <div class="spacer"></div>
+      <div class="fb-controls" id="fbControls">
+        <input id="search" type="search" placeholder="Search message, user, route…" aria-label="Search" />
+        <label class="toggle"><input id="hideDone" type="checkbox" /> Hide handled</label>
+      </div>
+      <button id="refresh" type="button" title="Refreshes every 30 seconds">Refresh</button>
+      <span class="updated" id="updated"></span>
+    </div>
+    <div class="main" id="feedbackPage">
+      <div class="list" id="list" role="listbox" aria-label="Feedback"></div>
+      <div class="detail" id="detail">
+        <div class="empty">Pick a message on the left. ↑/↓ move between messages, H marks one handled.</div>
+      </div>
+    </div>
+    <div class="page" id="page" hidden></div>
+    <div class="lightbox" id="lightbox" hidden><img id="lightboxImg" alt="Screenshot" /></div>
+    <script src="/app.js"></script>
+    <script src="/pages.js"></script>
+  </body>
+</html>

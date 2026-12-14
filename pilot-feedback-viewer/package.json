@@ -1,0 +1,17 @@
+{
+  "name": "pilot-feedback-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local, read-only viewer for Summer v2 pilot feedback (the pilot_feedback table). Temporary.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  }
+}

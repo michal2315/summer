@@ -1,0 +1,46 @@
+@if (reactions.prompt(); as p) {
+  <div class="card" role="dialog" aria-live="polite" [attr.aria-label]="p.question" data-feedback-ignore data-feedback-hide (mouseenter)="hold(true)" (mouseleave)="hold(false)">
+    <button type="button" class="close" aria-label="סגירה" (click)="close()"><span nz-icon nzType="close"></span></button>
+
+    @switch (step()) {
+      @case ('ask') {
+        <div class="question">{{ p.question }}</div>
+        <div class="faces">
+          <button type="button" class="face" aria-label="אהבתי" (click)="like()">
+            <app-summy mood="love" [size]="52" />
+            <span class="face-label">אהבתי</span>
+          </button>
+          <button type="button" class="face" aria-label="לא אהבתי" (click)="dislike()">
+            <app-summy mood="sad" [size]="52" />
+            <span class="face-label">לא אהבתי</span>
+          </button>
+        </div>
+        <div class="bar" [style.animation-duration.ms]="hideMs"></div>
+      }
+      @case ('why') {
+        <div class="question">מה היה חסר או מפריע?</div>
+        <textarea
+          nz-input
+          class="why"
+          rows="2"
+          maxlength="2000"
+          placeholder="לא חובה"
+          aria-label="מה היה חסר או מפריע"
+          [ngModel]="comment()"
+          (ngModelChange)="comment.set($event)"
+          (keydown.control.enter)="sendWhy(true)"
+        ></textarea>
+        <div class="actions">
+          <button nz-button nzSize="small" type="button" (click)="sendWhy(false)">דלגו</button>
+          <button nz-button nzSize="small" nzType="primary" type="button" (click)="sendWhy(true)">שליחה</button>
+        </div>
+      }
+      @case ('thanks') {
+        <div class="thanks">
+          <app-summy mood="love" [size]="40" />
+          <span>תודה!</span>
+        </div>
+      }
+    }
+  </div>
+}

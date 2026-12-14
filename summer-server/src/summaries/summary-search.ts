@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { zBoolString, zId, zList } from '../common/validation';
 import { capsuleTokenId, isCapsuleToken } from '../capsules/capsule';
-import { SUMMARY_KINDS } from '../database/schema';
+import { SUMMARY_KINDS, SummaryKind } from '../database/schema';
 import { regexProblem } from '../common/sql';
 
 export const SEARCH_TYPES = ['TITLE', 'LABEL', 'CONTENT', 'NOTES', 'COMMENTS', 'COLOR'] as const;
@@ -135,12 +135,10 @@ export const summarySearchSchema = z.object({
   labels: zList,
   /** placed in one of these folders or their subfolders */
   folders: zList.pipe(z.array(zId)),
-  /** only summaries in no folder (a sumaroon: whose running summary is in none) */
+  /** only summaries in no folder */
   noFolder: zBoolString,
-  /** only these kinds (summary | running | sumaroon); empty = all */
-  kinds: zList.pipe(z.array(z.enum(SUMMARY_KINDS))),
-  /** the sumaroons of this running summary */
-  parentId: zId.optional(),
+  /** only these kinds (summary | running); empty = all. Unknown kinds (a saved search's old 'sumaroon') are ignored. */
+  kinds: zList.pipe(z.array(z.string()).transform((ks) => ks.filter((k): k is SummaryKind => (SUMMARY_KINDS as readonly string[]).includes(k)))),
   /** advanced search tree, ANDed with everything else */
   query: querySchema,
 });

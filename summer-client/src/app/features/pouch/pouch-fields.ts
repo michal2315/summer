@@ -109,7 +109,7 @@ export function fieldText(s: ISummary, key: string, origin = location.origin): s
     case 'title':
       return s.title ?? '';
     case 'content':
-      return htmlText(s.content ?? '');
+      return htmlText(contentHtml(s));
     case 'notes':
       return htmlText(s.notes ?? '');
     case 'author':
@@ -143,7 +143,22 @@ export function fieldText(s: ISummary, key: string, origin = location.origin): s
 
 /** A rich field's HTML ('' when empty or not rich). */
 export function fieldHtml(s: ISummary, key: string): string {
-  if (key === 'content') return s.content ?? '';
+  if (key === 'content') return contentHtml(s);
   if (key === 'notes') return s.notes ?? '';
   return '';
+}
+
+/**
+ * A summary's content; a running summary's is exported whole: its own content, then each of its sumaroons (the export
+ * sends them along) under its date, with its link.
+ */
+function contentHtml(s: ISummary): string {
+  const own = s.content ?? '';
+  if (!s.sumaroons?.length) return own;
+  const escape = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const parts = s.sumaroons.map((m) => {
+    const link = m.link ? `<p><a href="${escape(m.link)}">${escape(m.link)}</a></p>` : '';
+    return `<p><strong>${day(m.date)}</strong></p>${m.content}${link}`;
+  });
+  return [own, ...parts].join('');
 }

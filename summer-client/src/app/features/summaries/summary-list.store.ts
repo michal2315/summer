@@ -22,8 +22,6 @@ export class SummaryListStore {
   private readonly service = inject(SummaryService);
   private readonly config = inject(APP_CONFIG);
   readonly limit = this.config.summariesLimit;
-  /** Set by the browser: open a running summary through the `runningId` query param (home page) instead of its own page. */
-  readonly runningInPlace = signal(false);
   readonly maxSelection = this.config.maxToExport;
 
   private query: ListQuery | null = null;
@@ -73,6 +71,7 @@ export class SummaryListStore {
   constructor() {
     const destroyRef = inject(DestroyRef);
     this.service.changed$.pipe(takeUntilDestroyed(destroyRef)).subscribe((s) => this.patch(s));
+    this.service.restored$.pipe(takeUntilDestroyed(destroyRef)).subscribe(() => this.reload());
     this.service.removed$.pipe(takeUntilDestroyed(destroyRef)).subscribe((id) => {
       if (this.summaries().some((s) => s._id === id)) {
         this.summaries.update((list) => list.filter((s) => s._id !== id));
@@ -118,17 +117,6 @@ export class SummaryListStore {
     const next = new Map(this.selection());
     if (next.has(id)) next.delete(id);
     else if (next.size < this.maxSelection) next.set(id, this.summaries().find((s) => s._id === id));
-    this.selection.set(next);
-  }
-
-  /** Select all of `ids` (up to the export cap), or clear them if they are all selected already (a bundle row). */
-  toggleSelectedMany(ids: string[]) {
-    const all = ids.every((id) => this.selection().has(id));
-    const next = new Map(this.selection());
-    for (const id of ids) {
-      if (all) next.delete(id);
-      else if (next.size < this.maxSelection && !next.has(id)) next.set(id, this.summaries().find((s) => s._id === id));
-    }
     this.selection.set(next);
   }
 

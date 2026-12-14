@@ -157,9 +157,7 @@ export class TimelineModalComponent {
     const tree =
       s.kind === SummaryKind.Running
         ? this.router.createUrlTree(['/running', s._id])
-        : s.parentId
-          ? this.router.createUrlTree(['/running', s.parentId], { queryParams: { summaryId: s._id } })
-          : this.router.createUrlTree(['/summaries'], { queryParams: { summaryId: s._id } });
+        : this.router.createUrlTree(['/summaries'], { queryParams: { summaryId: s._id } });
     return this.router.serializeUrl(tree);
   }
 
@@ -199,7 +197,7 @@ export class TimelineModalComponent {
       taggedPermissions: [],
       summaryFields: [],
       files: [],
-      // Only a sumaroon has a link field (the server refuses it on a summary), so it lives in the content.
+      // A summary has no link field (only a sumaroon does), so the link lives in the content.
       isDraft: false,
     };
     this.savingSummary.set(true);

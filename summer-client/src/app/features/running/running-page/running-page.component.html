@@ -17,7 +17,7 @@
       </div>
 
       <div class="heading" role="heading" aria-level="2"><span nz-icon nzType="unordered-list"></span> תמצית רצף</div>
-      <div class="title" role="heading" aria-level="1" [innerHTML]="r.title | highlight: appliedSearch() : T.Title"></div>
+      <div class="title" role="heading" aria-level="1">{{ r.title }}</div>
 
       <div class="meta">
         <div class="meta-row who"><app-avatar [user]="r.user" [size]="20" /> <a [routerLink]="['/profile', r.user._id]">{{ r.user.fullName }}</a></div>
@@ -32,7 +32,7 @@
       @if (r.labels.length || r.permissions.length) {
         <div class="chips">
           @for (l of r.labels; track l.name) {
-            <nz-tag class="label-chip"><span [innerHTML]="l.name | highlight: appliedSearch() : T.Label"></span></nz-tag>
+            <nz-tag class="label-chip">{{ l.name }}</nz-tag>
           }
           @for (p of r.permissions; track p._id) {
             <span class="perm"><span class="dot" [style.background]="p.color"></span>{{ p.name }}</span>
@@ -41,21 +41,11 @@
       }
 
       @if (hasContent()) {
-        <div class="content ql-container ql-snow read-only"><div class="ql-editor" [innerHTML]="r.content | richHtml: appliedSearch() : T.Content"></div></div>
+        <div class="content ql-container ql-snow read-only"><div class="ql-editor" [innerHTML]="r.content | richHtml"></div></div>
       }
-
-      <a class="add" nz-button nzType="primary" routerLink="/summaries/new" [queryParams]="{ parentId: r._id }"><span nz-icon nzType="plus"></span> תמציתונית</a>
     </div>
 
-    <app-summary-browser
-      class="sumaroons"
-      [ownerId]="userId()!"
-      [runningId]="r._id"
-      [fullScreenBase]="embedded() ? null : ['/running', r._id, 's']"
-      [detailAside]="!embedded()"
-      [searchPlaceholder]="'חיפוש בתוך ' + r.title"
-      [empty]="empty"
-    />
+    <app-sumaroon-timeline class="sumaroons" [running]="r" [startAdding]="startAdding()" />
   </div>
 } @else {
   <div class="columns">

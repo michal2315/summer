@@ -55,9 +55,6 @@
         @for (f of fields; track f.key) {
           <button type="button" role="radio" class="field-opt" [class.selected]="field() === f.key" [attr.aria-checked]="field() === f.key" (click)="field.set(f.key)">
             {{ f.label }}
-            @if (has(f.key)) {
-              <span class="dot" aria-label="(מוגדר)"></span>
-            }
           </button>
         }
       </div>

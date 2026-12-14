@@ -1,0 +1,30 @@
+@if (list().length) {
+  <ul class="cards">
+    @for (t of list(); track t._id) {
+      @let left = daysLeft(t);
+      <li class="card">
+        <button type="button" class="open" (click)="open(t)" nz-tooltip="פתיחה לקריאה">
+          <span class="name-row">
+            <app-content-type-icon class="type" [type]="t.contentType" />
+            <span class="name">{{ t.title }}</span>
+            @if (t.isDraft) {
+              <span class="tag">טיוטה</span>
+            }
+          </span>
+          <span class="desc">
+            נמחקה {{ t.deletedAt | relativeTime }}{{ deletedByOther(t) ? ' על ידי ' + t.deletedBy!.fullName : '' }}
+            ·
+            <span [class.soon]="left <= 3">{{ left === 0 ? 'תימחק סופית היום' : left === 1 ? 'תימחק סופית מחר' : 'תימחק סופית בעוד ' + left + ' ימים' }}</span>
+          </span>
+        </button>
+        <button nz-button nzSize="small" type="button" [nzLoading]="restoring() === t._id" (click)="restore(t)" [attr.aria-label]="'שחזור ' + t.title">
+          <span nz-icon nzType="undo"></span> שחזור
+        </button>
+      </li>
+    }
+  </ul>
+} @else if (filter()) {
+  <div class="empty">אין תמצית שנמחקה בשם הזה.</div>
+} @else if (items() !== null) {
+  <div class="empty">אין תמציות שנמחקו. תמציות שמוחקים נשמרות כאן 30 יום, ואפשר לפתוח ולשחזר אותן.</div>
+}

@@ -37,12 +37,6 @@
 </div>
 
 <div class="foot">
-  @if (extension.info()) {
-    <a class="link" [href]="crxUrl">
-      הורדת התוסף לדפדפן
-      <span nz-icon nzType="download"></span>
-    </a>
-  }
   <button type="button" class="link" (click)="showShortcuts()">
     כל קיצורי המקלדת
     <span class="combo" dir="ltr"><span class="kbd">Alt</span><span class="plus">+</span><span class="kbd">/</span></span>

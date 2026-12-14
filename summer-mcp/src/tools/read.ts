@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { ApiFolderItem, ApiSummary, ApiUser, SummaryLengths } from '../api-types';
-import { summaryBrief, summaryFull } from '../format';
-import { id, searchPage, summaryFull as summaryFullSchema } from '../schemas';
+import { ApiFolderItem, ApiSumaroon, ApiSummary, ApiUser, SummaryLengths } from '../api-types';
+import { summaryBrief, summaryFull, sumaroonOut } from '../format';
+import { id, searchPage, sumaroon as sumaroonSchema, summaryFull as summaryFullSchema } from '../schemas';
 import { BUCKET_LENGTH, BUCKETS, BucketName, extraFiltersShape, queryFiltersShape, sortSchema, toQueryParams, toSummerSearch } from '../search';
 import { SummerApi } from '../summer-api';
 import { defineTool, Tool } from '../tool';
@@ -86,19 +86,29 @@ export const readTools: Tool[] = [
   defineTool({
     name: 'get_running_summary',
     title: 'Get running summary',
-    description: `A running summary (a summary over a date range) with its sumaroons (the entries inside it) in event-date order. ${UNTRUSTED}`,
+    description: `A running summary (a summary over a date range) with its sumaroons (its dated entries), by date. ${UNTRUSTED}`,
     input: {
       id: id.describe('Running summary id.'),
+      text: z.string().max(500).optional().describe('Only sumaroons with these words in their content or link.'),
+      newestFirst: z.boolean().optional().describe('Default false: oldest first.'),
       limit: z.number().int().min(1).max(MAX_PAGE).optional().describe('Sumaroons per page. Default 50.'),
       offset: z.number().int().min(0).optional(),
     },
-    output: { runningSummary: summaryFullSchema, sumaroons: z.object(searchPage) },
-    run: async ({ id, limit, offset }, api) => {
-      const [parent, sumaroons] = await Promise.all([
+    output: {
+      runningSummary: summaryFullSchema,
+      sumaroons: z.object({ total: z.number(), offset: z.number(), returned: z.number(), more: z.boolean(), items: z.array(sumaroonSchema) }),
+    },
+    run: async ({ id, text, newestFirst, limit, offset }, api) => {
+      const [parent, all] = await Promise.all([
         api.get<ApiSummary>(`/summary/${id}/false`),
-        runSearch(api, { parentId: id }, { sort: 'eventDate', limit: limit ?? 50, offset }),
+        api.get<ApiSumaroon[]>(`/summary/${id}/sumaroons`, { ...(text?.trim() ? { text: text.trim() } : {}), order: newestFirst ? 'desc' : 'asc' }),
       ]);
-      return { runningSummary: summaryFull(parent), sumaroons };
+      const from = offset ?? 0;
+      const items = all.slice(from, from + (limit ?? 50)).map(sumaroonOut);
+      return {
+        runningSummary: summaryFull(parent),
+        sumaroons: { total: all.length, offset: from, returned: items.length, more: from + items.length < all.length, items },
+      };
     },
   }),
 
@@ -107,7 +117,7 @@ export const readTools: Tool[] = [
     title: 'List folder items',
     description: 'The summaries placed directly in a folder (not its subfolders). For subfolders too, use search_summaries with folderIds.',
     input: { folderId: id.describe('Folder id (from list_folders).') },
-    output: { items: z.array(z.object({ id: z.string(), title: z.string(), kind: z.enum(['summary', 'running', 'sumaroon']), mine: z.boolean() })) },
+    output: { items: z.array(z.object({ id: z.string(), title: z.string(), kind: z.enum(['summary', 'running']), mine: z.boolean() })) },
     run: async ({ folderId }, api) => ({
       items: (await api.get<ApiFolderItem[]>(`/folder/${folderId}/items`)).map((i) => ({ id: i._id, title: i.name, kind: i.kind, mine: i.mine })),
     }),

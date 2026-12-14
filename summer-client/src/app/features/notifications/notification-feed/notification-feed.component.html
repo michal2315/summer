@@ -1,5 +1,11 @@
-<!-- Which kinds of notification to show; sticks to the top while the feed scrolls under it. -->
+<!-- Which notifications to show, and "mark all read": one row that sticks to the top while the feed scrolls under it. -->
 <div class="kinds" role="group" aria-label="סוגי התראות">
+  @if (queryName(); as name) {
+    <button type="button" class="kind on rule-filter" (click)="clearQuery.emit()" [attr.aria-label]="'הסרת הסינון לפי החיפוש ' + name" nz-tooltip="הצגת כל ההתראות">
+      <span nz-icon nzType="bell"></span> {{ name }} <span nz-icon nzType="close"></span>
+    </button>
+    <span class="kinds-sep" aria-hidden="true"></span>
+  }
   <button type="button" class="kind" [class.on]="!kinds().size" [attr.aria-pressed]="!kinds().size" (click)="toggleKind(null)">הכל</button>
   @for (o of kindOptions; track o.kind) {
     <button type="button" class="kind" [class.on]="kinds().has(o.kind)" [attr.aria-pressed]="kinds().has(o.kind)" (click)="toggleKind(o.kind)">
@@ -10,19 +16,6 @@
   <button type="button" class="kind unread-toggle" [class.on]="unreadOnly()" [attr.aria-pressed]="unreadOnly()" (click)="toggleUnread()">
     <span class="dot"></span> לא נקראו בלבד
   </button>
-</div>
-
-<div class="feed-header">
-  <div class="feed-title" role="heading" aria-level="2">
-    @if (queryName(); as name) {
-      התראות מהחיפוש <span class="feed-rule">{{ name }}</span>
-    } @else {
-      כל ההתראות
-    }
-  </div>
-  @if (queryId()) {
-    <button type="button" nz-button nzType="link" nzSize="small" (click)="clearQuery.emit()"><span nz-icon nzType="close"></span> הצגת הכל</button>
-  }
   <span class="spacer"></span>
   @if (unread()) {
     <button type="button" nz-button nzType="link" nzSize="small" (click)="markAllViewed()"><span nz-icon nzType="check"></span> סמן הכל כנקרא</button>

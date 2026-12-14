@@ -33,8 +33,6 @@ const envSchema = z.object({
   EXPORT_MAX: z.coerce.number().int().positive().default(5000),
   IMPORT_MAX_ROWS: z.coerce.number().int().positive().default(2000),
 
-  EXTENSION_DIR: z.string().default('../summer-extension-dist'),
-
   /** Where the client is served; links in e-mails point here. */
   APP_URL: z.string().url().default('http://localhost:81'),
   MAIL_TRANSPORT: z.enum(['graph', 'smtp', 'log']).default('log'),
@@ -96,7 +94,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     timezone: e.APP_TIMEZONE,
     files: { uploadDir: e.UPLOAD_DIR, maxFileBytes: Math.round(e.MAX_FILE_MB * 1024 * 1024), maxFiles: e.MAX_FILES_PER_SUMMARY },
     excel: { exportMax: e.EXPORT_MAX, importMaxRows: e.IMPORT_MAX_ROWS },
-    extensionDir: e.EXTENSION_DIR,
     appUrl: e.APP_URL.replace(/\/+$/, ''),
     mail: {
       transport: e.MAIL_TRANSPORT,

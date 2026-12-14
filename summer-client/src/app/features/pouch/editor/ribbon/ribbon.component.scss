@@ -1,6 +1,6 @@
 @use 'tokens' as *;
 
-$on: #c2571b; // $orange-strong, as hex for rgba()
+$on: $orange-strong-hex;
 $on-bg: $orange-50-hex;
 
 :host {

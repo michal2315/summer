@@ -44,10 +44,6 @@
     font-weight: 500;
     background: $gray-tag;
   }
-  .collapsed &.active {
-    background: none;
-    font-weight: 400;
-  }
 }
 
 .count {
@@ -85,8 +81,48 @@
   }
 }
 
-.collapse {
-  .collapsed & {
-    margin-inline-start: auto;
+// Collapsed: a single quiet line across the width.
+.shelf.collapsed {
+  padding-top: 6px;
+}
+
+.toggle {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+  border-radius: $radius-sm;
+  font-size: 13px;
+  color: $gray;
+  &:hover,
+  &:focus-visible {
+    color: $dark-blue;
+    background: $gray-tag;
   }
+}
+
+.toggle-title {
+  color: $dark-gray;
+}
+
+.toggle-counts {
+  font-size: 12px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toggle-chevron {
+  margin-inline-start: auto;
+  font-size: 11px;
+}
+
+.trash-note {
+  font-size: 12px;
+  white-space: nowrap;
 }

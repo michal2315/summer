@@ -34,14 +34,6 @@ export const routes: Routes = [
         loadComponent: () => import('../features/staging/staging-page/staging-page.component').then((m) => m.StagingPageComponent),
         title: 'Summer · מיון אוספים',
       },
-      {
-        path: 'extension',
-        children: [
-          { path: '', loadComponent: () => import('../features/extension/extension.component').then((m) => m.ExtensionDetailsComponent) },
-          { path: 'install', loadComponent: () => import('../features/extension/install-extension/install-extension.component').then((m) => m.InstallExtensionComponent) },
-        ],
-        title: 'Summer · תוסף לדפדפן',
-      },
       { path: 'not-found', ...status('not-found') },
       { path: '**', ...status('not-found') },
     ],

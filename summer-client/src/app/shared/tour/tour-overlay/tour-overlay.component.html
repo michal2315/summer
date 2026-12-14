@@ -87,14 +87,3 @@
   <app-tour-hub [anchor]="anchor" />
 }
 
-@if (tour.nudgeOpen() && tour.unseenNew().length && !shown()) {
-  <div class="nudge" role="status">
-    <span class="dot"></span>
-    <span class="nudge-text">
-      <span class="nudge-title">{{ tour.unseenNew().length === 1 ? 'משהו חדש' : tour.unseenNew().length + ' דברים חדשים' }}</span>
-      · {{ unseenNewTitles() }}
-    </span>
-    <button nz-button nzType="primary" nzSize="small" type="button" (click)="tour.startNew()">הצגה</button>
-    <button type="button" class="close" (click)="tour.dismissNudge()" aria-label="סגירה"><span nz-icon nzType="close"></span></button>
-  </div>
-}

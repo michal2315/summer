@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+<!-- Summy the pilot: same drawing as the 'pilot' mood of summer-client/src/app/shared/easter-eggs/summy. -->
+<style>
+.rays{fill:#fab005;transform-origin:60px 60px;animation:spin 18s linear infinite}
+.body{transform-origin:60px 94px;animation:bob 2.6s ease-in-out infinite}
+.cheek{fill:#ff4056;opacity:.35}
+.eyes{fill:#05043d;transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.grin{fill:#05043d;stroke:#05043d;stroke-width:2;stroke-linejoin:round}
+.cap,.cap-flap{fill:#8a5a33}
+.cap-seam{stroke:#6b4426;stroke-width:2}
+.goggle-strap{fill:none;stroke:#5c3a1f;stroke-width:4}
+.goggle{fill:#a8dcff;stroke:#05043d;stroke-width:3}
+.goggle-glint{stroke:#fff;stroke-width:2;stroke-linecap:round}
+.scarf,.scarf-tail{fill:#ff4056}
+.scarf-tail{transform-origin:72px 92px;animation:flutter .9s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes flutter{50%{transform:rotate(9deg) scaleX(1.08)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs><linearGradient id="face" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffc94a"/><stop offset="100%" stop-color="#ff9155"/></linearGradient></defs>
+<g class="rays"><rect x="57" y="4" width="6" height="14" rx="3" transform="rotate(0 60 60)"/><rect x="57" y="4" width="6" height="14" rx="3" transform="rotate(30 60 60)"/><rect x="57" y="4" width="6" height="14" rx="3" transform="rotate(60 60 60)"/><rect x="57" y="4" width="6" height="14" rx="3" transform="rotate(90 60 60)"/><rect x="57" y="4" width="6" height="14" rx="3" transform="rotate(120 60 60)"/><rect x="57" y="4" width="6" height="14" rx="3" transform="rotate(150 60 60)"/><rect x="57" y="4" width="6" height="14" rx="3" transform="rotate(180 60 60)"/><rect x="57" y="4" width="6" height="14" rx="3" transform="rotate(210 60 60)"/><rect x="57" y="4" width="6" height="14" rx="3" transform="rotate(240 60 60)"/><rect x="57" y="4" width="6" height="14" rx="3" transform="rotate(270 60 60)"/><rect x="57" y="4" width="6" height="14" rx="3" transform="rotate(300 60 60)"/><rect x="57" y="4" width="6" height="14" rx="3" transform="rotate(330 60 60)"/></g>
+<g class="body">
+<circle cx="60" cy="60" r="34" fill="url(#face)"/>
+<circle class="cheek" cx="42" cy="68" r="5"/><circle class="cheek" cx="78" cy="68" r="5"/>
+<path class="scarf-tail" d="M72 90 q16 0 26 10 q-13 0 -24 -4 z"/>
+<path class="scarf" d="M42 86 q18 10 36 0 l2 7 q-20 11 -40 0 z"/>
+<rect class="cap-flap" x="22" y="52" width="13" height="24" rx="6.5"/>
+<rect class="cap-flap" x="85" y="52" width="13" height="24" rx="6.5"/>
+<path class="cap" d="M25 60 Q24 24 60 23 Q96 24 95 60 Q86 45 60 44 Q34 45 25 60 Z"/>
+<path class="cap-seam" d="M60 24 v19"/>
+<path class="goggle-strap" d="M27 41 Q60 31 93 41"/>
+<circle class="goggle" cx="47" cy="37" r="8.5"/><circle class="goggle" cx="73" cy="37" r="8.5"/>
+<path class="goggle-glint" d="M43 34 l3 -2 M69 34 l3 -2"/>
+<g class="eyes"><ellipse cx="49" cy="58" rx="3.5" ry="4.5"/><ellipse cx="71" cy="58" rx="3.5" ry="4.5"/></g>
+<path class="grin" d="M48 68 q12 13 24 0 z"/>
+</g>
+</svg>

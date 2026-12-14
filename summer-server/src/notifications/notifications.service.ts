@@ -122,6 +122,16 @@ export class NotificationsService {
     await this.notifyAlerts(s, author, notified, 'חדשה');
   }
 
+  /**
+   * A sumaroon was added to a published running summary `s`: the author's followers, and alerts the running summary now
+   * matches (an alert still notifies once per running summary, as for any summary).
+   */
+  async onSumaroonAdded(s: PublishedSummary, author: CurrentUser): Promise<void> {
+    const followers = await this.repo.followerIds(author.id);
+    const sent = await this.notify(followers, { summaryId: s.id, text: `${author.fullName} הוסיף/ה תמציתונית לתמצית הרצף "${s.title}"`, kind: 'follow', createdBy: author.id });
+    await this.notifyAlerts(s, author, new Map(sent.map((d) => [d.recipient.id, d])), 'רצף עם תמציתונית חדשה');
+  }
+
   /** A published summary was edited: it may match queries now that it didn't before. `told`: as in onPublished. */
   async onUpdated(s: PublishedSummary, author: CurrentUser, told: Delivered[] = []): Promise<void> {
     await this.notifyAlerts(s, author, new Map(told.map((d) => [d.recipient.id, d])), 'שעודכנה');

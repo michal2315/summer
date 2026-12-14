@@ -25,7 +25,7 @@ export interface TourContext {
  * - `arrive`: said at the top of the step when the page changed since the last step ("אתם עכשיו ב…"), so a new
  *   page never just appears. Write it so it fits both a page the user opened and one the tour opened.
  * - `action`: a button that ends the tour and runs something.
- * - `added`: ISO date — the step is marked "חדש" (hub, nudge, dot on the tour button) for NEW_DAYS.
+ * - `added`: ISO date — the step is marked "חדש" (hub, dot on the tour button) for NEW_DAYS.
  */
 export interface TourStep {
   id: string;
@@ -124,7 +124,7 @@ export const FINISH_STEP: TourStep = {
 };
 
 /**
- * The guided tour, the hub's topics and the what's-new nudge all come from here.
+ * The guided tour and the hub's topics both come from here.
  * RULE: every new feature adds a step (in the right topic) with `added: 'YYYY-MM-DD'`.
  * `id`s are remembered per user as seen — keep them stable.
  * Prefer `do` steps (the user clicks the real thing) over the tour navigating; when the page changes, set `arrive`.

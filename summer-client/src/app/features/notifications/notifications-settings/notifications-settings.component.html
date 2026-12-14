@@ -32,67 +32,63 @@
       } @else if (tab() === 'shared') {
         <app-shared-queries />
       } @else {
-      <div class="muted intro">
-        התראה היא על חיפוש שמור: כשתמצית שמתאימה לחיפוש מתפרסמת או נערכת, תקבלו התראה — פעם אחת על כל תמצית.
-        אפשר להפעיל התראה על חיפוש שכבר שמרתם, או ליצור חיפוש חדש עם התראה.
-      </div>
-
       @if (service.preferences(); as p) {
-        <div class="mail-prefs" role="group" aria-labelledby="mail-prefs-title">
-          <div class="mail-title" id="mail-prefs-title">
-            <span nz-icon nzType="mail"></span> מיילים
-            @if (p.email) {
-              <span class="mail-address">אל {{ p.email }}</span>
-            }
-          </div>
-          @if (!p.email) {
-            <div class="mail-warning"><span nz-icon nzType="warning"></span> אין כתובת מייל בחשבון שלך, ולכן לא יישלחו מיילים.</div>
-          }
-          <label class="pref">
+        <!-- E-mail, in one line; what each switch covers is in its tooltip. -->
+        <div class="mail-prefs" role="group" aria-label="מיילים">
+          <span class="mail-title" [nz-tooltip]="p.email ? 'נשלח אל ' + p.email : 'אין כתובת מייל בחשבון שלך, ולכן לא יישלחו מיילים'">
+            <span nz-icon [nzType]="p.email ? 'mail' : 'warning'" [class.warn]="!p.email"></span> מיילים
+          </span>
+          <label class="pref" nz-tooltip="תיוגים, תגובות ואזכורים, ותמציות חדשות של מי שאני עוקב/ת אחריו">
             <nz-switch nzSize="small" [ngModel]="p.mailActivity" (ngModelChange)="service.setPreference('mailActivity', $event)" [nzDisabled]="!p.email" />
-            <span>מייל על פעילות: תיוגים, תגובות ואזכורים, ותמציות חדשות של מי שאני עוקב/ת אחריו</span>
+            פעילות
           </label>
-          <label class="pref">
+          <label class="pref" nz-tooltip="ההתראות על חיפושים שמורים: מיידי או בסיכום יומי, לפי ההגדרה של כל התראה">
             <nz-switch nzSize="small" [ngModel]="p.mailAlerts" (ngModelChange)="service.setPreference('mailAlerts', $event)" [nzDisabled]="!p.email" />
-            <span>מייל על התראות של חיפושים שמורים: מיידי או בסיכום יומי, לפי ההגדרה של כל התראה</span>
+            התראות
           </label>
         </div>
       }
 
       <!-- Turn on an alert for a saved search that doesn't have one yet. -->
-      <div class="add-alert">
-        <div class="add-title"><span nz-icon nzType="bell"></span> התראה על חיפוש שמור</div>
-        <nz-select
-          class="add-select"
-          nzShowSearch
-          nzServerSearch
-          nzPlaceHolder="חיפוש בחיפושים השמורים לפי שם"
-          [nzNotFoundContent]="queries.queries().length ? 'אין חיפוש שמור בלי התראה בשם הזה' : 'אין עדיין חיפושים שמורים'"
-          [ngModel]="null"
-          (ngModelChange)="activate($event)"
-          (nzOnSearch)="addText.set($event)"
-          aria-label="הפעלת התראה על חיפוש שמור"
-        >
-          @for (q of addOptions(); track q._id) {
-            <nz-option nzCustomContent [nzValue]="q._id" [nzLabel]="q.name">
-              <span class="add-option">
-                @if (q.isFavorite) {
-                  <span class="fav" nz-icon nzType="star" nzTheme="fill"></span>
-                }
-                <span nz-icon [nzType]="q.kind === 'advanced' ? 'apartment' : 'search'" [attr.aria-label]="kindLabel[q.kind]"></span>
-                <span class="add-name">{{ q.name }}</span>
-                <span class="add-desc">{{ describe(q.search) }}</span>
-              </span>
-            </nz-option>
-          }
-        </nz-select>
-      </div>
+      <nz-select
+        class="add-select"
+        nzShowSearch
+        nzServerSearch
+        [nzSuffixIcon]="plusIcon"
+        nzPlaceHolder="הוספת התראה על חיפוש שמור…"
+        [nzNotFoundContent]="queries.queries().length ? 'אין חיפוש שמור בלי התראה בשם הזה' : 'אין עדיין חיפושים שמורים'"
+        [ngModel]="null"
+        (ngModelChange)="activate($event)"
+        (nzOnSearch)="addText.set($event)"
+        aria-label="הפעלת התראה על חיפוש שמור"
+      >
+        @for (q of addOptions(); track q._id) {
+          <nz-option nzCustomContent [nzValue]="q._id" [nzLabel]="q.name">
+            <span class="add-option">
+              @if (q.isFavorite) {
+                <span class="fav" nz-icon nzType="star" nzTheme="fill"></span>
+              }
+              <span nz-icon [nzType]="q.kind === 'advanced' ? 'apartment' : 'search'" [attr.aria-label]="kindLabel[q.kind]"></span>
+              <span class="add-name">{{ q.name }}</span>
+              <span class="add-desc">{{ describe(q.search) }}</span>
+            </span>
+          </nz-option>
+        }
+      </nz-select>
+      <ng-template #plusIcon><span nz-icon nzType="plus"></span></ng-template>
 
       <div class="list-title">
         ההתראות שלי
         @if (queries.alerting().length) {
           <span class="count">{{ queries.alerting().length }}</span>
         }
+        <span
+          class="help"
+          nz-icon
+          nzType="question-circle"
+          nz-tooltip="התראה היא על חיפוש שמור: כשתמצית שמתאימה לחיפוש מתפרסמת או נערכת, תקבלו התראה, פעם אחת על כל תמצית. לחיצה על התראה מציגה בפיד רק את מה שהיא מצאה."
+          aria-label="מה זו התראה"
+        ></span>
       </div>
       @if (queries.alerting().length > 5) {
         <nz-input-group [nzPrefix]="searchIcon" class="filter">
@@ -111,24 +107,18 @@
               <button type="button" class="text" (click)="pick(q)" [attr.aria-pressed]="q._id === queryId()" [attr.aria-label]="'הצגת ההתראות מהחיפוש ' + q.name">
                 <span class="rule-name">
                   <span class="kind" nz-icon [nzType]="q.kind === 'advanced' ? 'apartment' : 'search'" [attr.aria-label]="kindLabel[q.kind]"></span>
-                  {{ q.name }}
-                </span>
-                @if (!q.isMine) {
-                  <span class="owner"><span nz-icon nzType="team"></span> חיפוש משותף של {{ q.owner.fullName }}</span>
-                }
-                <span class="desc">{{ describe(q.search) }}</span>
-                <span class="channels">
-                  @if (!a.isActive) {
-                    <nz-tag><span nz-icon nzType="pause-circle"></span> מושהה</nz-tag>
-                  } @else {
-                    <nz-tag><span nz-icon nzType="bell"></span> במערכת</nz-tag>
-                    @if (a.isMail) {
-                      <nz-tag><span nz-icon nzType="mail"></span> מייל מיידי</nz-tag>
-                    }
-                    @if (a.isDigest) {
-                      <nz-tag><span nz-icon nzType="schedule"></span> סיכום יומי</nz-tag>
-                    }
+                  <span class="name">{{ q.name }}</span>
+                  @if (!q.isMine) {
+                    <span class="owner" [nz-tooltip]="'חיפוש משותף של ' + q.owner.fullName"><span nz-icon nzType="team"></span></span>
                   }
+                </span>
+                <span class="desc">
+                  @if (!a.isActive) {
+                    <span class="state">מושהית ·</span>
+                  } @else if (a.isMail || a.isDigest) {
+                    <span class="state">{{ a.isMail && a.isDigest ? 'מייל מיידי וסיכום יומי' : a.isMail ? 'מייל מיידי' : 'סיכום יומי' }} ·</span>
+                  }
+                  {{ describe(q.search) }}
                 </span>
               </button>
               <span class="row-actions">
@@ -140,50 +130,24 @@
                   [nz-tooltip]="a.isActive ? 'השהיית ההתראה' : 'הפעלת ההתראה'"
                   [attr.aria-label]="a.isActive ? 'השהיית ההתראה' : 'הפעלת ההתראה'"
                 />
-                @if (q.isMine) {
-                  <a nz-button nzType="text" nzShape="circle" nzSize="small" [routerLink]="[q._id, 'edit']" nz-tooltip="עריכת החיפוש וההתראה" aria-label="עריכה"><span nz-icon nzType="edit"></span></a>
-                } @else {
-                  <button
-                    nz-button
-                    nzType="text"
-                    nzShape="circle"
-                    nzSize="small"
-                    type="button"
-                    nz-popover
-                    nzPopoverTrigger="click"
-                    nzPopoverPlacement="bottomRight"
-                    nzPopoverTitle="משלוח ההתראה"
-                    [nzPopoverContent]="channelsTpl"
-                    nz-tooltip="מיילים על ההתראה"
-                    aria-label="מיילים על ההתראה"
-                  >
-                    <span nz-icon nzType="mail"></span>
-                  </button>
-                  <ng-template #channelsTpl>
-                    <div class="channel-pop">
-                      <label nz-checkbox [ngModel]="a.isMail" (ngModelChange)="setChannel(q, 'isMail', $event)" [nzDisabled]="isBusy(q)"><span nz-icon nzType="mail"></span> מייל מיידי על כל התאמה</label>
-                      <label nz-checkbox [ngModel]="a.isDigest" (ngModelChange)="setChannel(q, 'isDigest', $event)" [nzDisabled]="isBusy(q)"><span nz-icon nzType="schedule"></span> סיכום יומי במייל</label>
-                    </div>
-                  </ng-template>
-                }
-                <button
-                  nz-button
-                  nzType="text"
-                  nzShape="circle"
-                  nzSize="small"
-                  nzDanger
-                  type="button"
-                  [disabled]="isBusy(q)"
-                  nz-popconfirm
-                  [nzPopconfirmTitle]="q.isMine ? 'לבטל את ההתראה? החיפוש יישאר בחיפושים השמורים.' : 'לבטל את ההתראה? החיפוש המשותף יישאר בחיפושים המשותפים.'"
-                  nzOkText="ביטול ההתראה"
-                  nzCancelText="חזרה"
-                  (nzOnConfirm)="cancel(q)"
-                  nz-tooltip="ביטול ההתראה"
-                  aria-label="ביטול ההתראה"
-                >
-                  <span nz-icon nzType="stop"></span>
+                <button nz-button nzType="text" nzShape="circle" nzSize="small" type="button" nz-dropdown [nzDropdownMenu]="menu" nzTrigger="click" nzPlacement="bottomRight" [disabled]="isBusy(q)" aria-label="פעולות על ההתראה">
+                  <span nz-icon nzType="more"></span>
                 </button>
+                <nz-dropdown-menu #menu="nzDropdownMenu">
+                  <ul nz-menu class="alert-menu">
+                    <li nz-menu-item (click)="setChannel(q, 'isMail', !a.isMail)">
+                      <span nz-icon [nzType]="a.isMail ? 'check-square' : 'border'"></span> מייל מיידי על כל התאמה
+                    </li>
+                    <li nz-menu-item (click)="setChannel(q, 'isDigest', !a.isDigest)">
+                      <span nz-icon [nzType]="a.isDigest ? 'check-square' : 'border'"></span> סיכום יומי במייל
+                    </li>
+                    <li nz-menu-divider></li>
+                    @if (q.isMine) {
+                      <li nz-menu-item [routerLink]="[q._id, 'edit']"><span nz-icon nzType="edit"></span> עריכת החיפוש וההתראה</li>
+                    }
+                    <li nz-menu-item class="danger" (click)="confirmCancel(q)"><span nz-icon nzType="stop"></span> ביטול ההתראה</li>
+                  </ul>
+                </nz-dropdown-menu>
               </span>
             </li>
           } @empty {

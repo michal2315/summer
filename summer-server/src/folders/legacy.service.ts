@@ -217,14 +217,12 @@ export class LegacyService {
     // Where only the caller's own summaries count: the root itself and collections of others.
     const ownOnly = new Set([...(unfiledLeft ? [rootId] : []), ...others.filter((o) => o.left).map((o) => o.id)]);
     if (!ids.length && !ownOnly.size) return { matches: {}, capped: false };
-    // Within the collections (or, with any own-only place, the whole root), published only; sumaroons are never placed
-    // in a folder themselves (they go with their running summary).
+    // Within the collections (or, with any own-only place, the whole root), published only.
     const f = this.summarySearch.parseSearch({
       ...search,
       folders: ownOnly.size ? [rootId] : ids,
       noFolder: false,
-      kinds: ['summary', 'running'],
-      parentId: undefined,
+      kinds: [],
       summarySearch: 'SUMMARY',
       isProfile: false,
       skip: 0,

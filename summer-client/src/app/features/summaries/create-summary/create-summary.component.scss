@@ -57,7 +57,7 @@
   margin: 0 0 8px;
 }
 
-// A new running summary's own sumaroons (small-sumaroon style): one framed block each, then "more".
+// A new running summary's own sumaroons: one framed block each, then "more".
 .inline-sumaroon {
   border: 1px solid $border-color;
   border-radius: $border-radius;
@@ -179,10 +179,6 @@
 .hint {
   font-size: 12.5px;
   margin: 6px 0 12px;
-}
-
-.parent {
-  margin-top: 4px;
 }
 
 // Unsaved work from an earlier visit
@@ -625,33 +621,8 @@ $type-row-height: 86px;
   padding: 2px 4px 6px;
 }
 
-// ---- running summary / sumaroon ----
+// ---- running summary ----
 .kind-hint {
   margin: 6px 0 0;
   font-size: 13px;
-}
-.inherited {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    background: $gray-tag;
-    border-radius: 12px;
-    padding: 1px 10px;
-  }
-  .dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-  }
-}
-.types.locked .type-chip:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
 }

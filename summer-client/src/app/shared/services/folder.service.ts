@@ -51,7 +51,7 @@ export class FolderService {
 
   /**
    * Adds the summaries to the folder, keeping the folders they are already in. `partial`: add the placeable ones
-   * and report the rest (drafts, sumaroons, not yours), instead of failing the whole request.
+   * and report the rest (drafts, not yours), instead of failing the whole request.
    */
   addItems(folderId: string, summaryIds: string[], partial = false): Observable<IBulkResult> {
     return this.http.post<IBulkResult>(`${BASE}/${folderId}/items`, { summaryIds, partial }).pipe(tap(() => this.changed$.next()));

@@ -4,3 +4,5 @@ coverage/
 # embedded-postgres data and uploaded attachments (dev)
 .data/
 *.tsbuildinfo
+# pilot feedback exports (npm run feedback:export): user data, never commit
+feedback-export/

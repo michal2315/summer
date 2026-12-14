@@ -38,7 +38,7 @@ export function searchRefs(s: SummarySearch): { userIds: string[]; folderIds: st
 // ---------------------------------------------------------------- the search in words
 
 const FIELD_IN: Record<string, string> = { title: 'בכותרת', content: 'בתוכן', notes: 'בהערות', comments: 'בתגובות', labels: 'בתגיות' };
-const KIND_NAMES: Record<string, string> = { summary: 'תמצית', running: 'תמצית רצף', sumaroon: 'תמציתונית' };
+const KIND_NAMES: Record<string, string> = { summary: 'תמצית', running: 'תמצית רצף' };
 const join = (items: string[], sep = ' / ') => items.join(sep);
 const quote = (s: string) => `"${s}"`;
 

@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { loadConfig } from '../../config/app-config';
 import { createDb } from '../../database/client';
 import { contentTypes, labels, summaries, summaryLabels, users } from '../../database/schema';
@@ -32,7 +32,7 @@ async function main() {
       .from(summaries)
       .leftJoin(contentTypes, eq(contentTypes.id, summaries.contentTypeId))
       .leftJoin(users, eq(users.id, summaries.createdBy))
-      .where(and(eq(summaries.isDraft, false), eq(summaries.kind, 'summary')))
+      .where(and(eq(summaries.isDraft, false), eq(summaries.kind, 'summary'), isNull(summaries.deletedAt)))
       .orderBy(desc(summaries.updatedAt))
       .limit(1);
     item = s

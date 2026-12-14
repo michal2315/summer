@@ -17,7 +17,6 @@ export const baseEnvironment: AppEnvironment = {
   summariesLimit: 20,
   avatarUrl: 'https://avatars.example-university.edu/{username}?default=true',
   userMonitoring: 'https://monitoring.example-university.edu/api/event',
-  notificationsPollMs: 60_000,
   maxToExport: 500,
-  features: { pouch: false },
+  features: { pouch: false, feedback: true },
 };

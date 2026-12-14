@@ -31,11 +31,11 @@ export interface ApiFolder {
   updatedAt: string;
 }
 
-/** A summary placed in a folder: 'summary' or 'running' (sumaroons are never placed in folders). */
+/** A summary placed in a folder: a regular or a running summary. */
 export interface ApiFolderItem {
   _id: string;
   name: string;
-  kind: 'summary' | 'running' | 'sumaroon';
+  kind: 'summary' | 'running';
   /** The caller wrote it (only those can be dragged to another folder in the tree). */
   mine: boolean;
 }
@@ -122,7 +122,7 @@ export class FoldersService {
   /**
    * Add items to the folder, keeping the folders they are already in: another pointer to the same summary, not a move or
    * a copy. Needs folder management and only sight of each item (folders don't change who may see a summary).
-   * Strict (default): every item must be placeable, else 404 (not visible) / 400 (a draft or a sumaroon), and nothing
+   * Strict (default): every item must be placeable, else 404 (not visible) / 400 (a draft), and nothing
    * is placed. `partial`: places the placeable ones and reports the rest.
    */
   async addItems(me: CurrentUser, id: string, body: unknown): Promise<ApiBulkResult> {
@@ -138,10 +138,8 @@ export class FoldersService {
     const placeable: string[] = [];
     for (const sid of summaryIds.filter((s) => visibleSummaries.has(s))) {
       const row = await this.summaries.findById(sid);
-      const reason = row?.isDraft ? 'draft' : row?.kind === 'sumaroon' ? 'sumaroon' : null;
-      if (reason && !input.partial)
-        throw new BadRequestException(reason === 'draft' ? 'drafts cannot be placed in a folder' : 'a sumaroon lives only inside its running summary');
-      if (reason) skipped.push({ id: sid, reason });
+      if (row?.isDraft && !input.partial) throw new BadRequestException('drafts cannot be placed in a folder');
+      if (row?.isDraft) skipped.push({ id: sid, reason: 'draft' });
       else placeable.push(sid);
     }
 

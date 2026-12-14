@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { FlexibleConnectedPositionStrategy } from '@angular/cdk/overlay';
+import { ChangeDetectionStrategy, Component, afterNextRender, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
-import { MentionOnSearchTypes, NzMentionModule } from 'ng-zorro-antd/mention';
+import { MentionOnSearchTypes, NzMentionComponent, NzMentionModule } from 'ng-zorro-antd/mention';
 import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { Subject, debounceTime, map, of, switchMap } from 'rxjs';
 import { UserService } from '../../../../core/auth/user.service';
@@ -45,10 +46,12 @@ export class CommentsComponent {
   readonly sending = signal(false);
   private selected: Suggestion[] = [];
   private readonly query$ = new Subject<MentionOnSearchTypes>();
+  private readonly mention = viewChild.required(NzMentionComponent);
 
   readonly valueWith = (s: Suggestion) => s.value;
 
   constructor() {
+    afterNextRender(() => fixMentionRtl(this.mention()));
     this.query$
       .pipe(
         debounceTime(200),
@@ -119,4 +122,31 @@ const groupSuggestion = (p: IPermission): Suggestion => {
   return { value, label: `${p.name} (קבוצה)`, mention: { _id: p._id, type: 'permission', value, icon: '' } };
 };
 
-const dedupe = (list: IMention[]) => list.filter((m, i) => list.findIndex((x) => x._id === m._id && x.type === m.type) === i);
+/** The parts of nz-mention's (private) positioning that the RTL fix touches. */
+interface MentionInternals {
+  dir: string;
+  triggerNativeElement: HTMLTextAreaElement;
+  positionStrategy: FlexibleConnectedPositionStrategy;
+  updatePositions: () => void;
+}
+
+/**
+ * nz-mention offsets the dropdown by the caret's distance from the box's left edge, but in RTL the overlay anchors that
+ * offset to the box's right edge, so the list lands a whole box-width to the right. Shift it back so it opens at the caret.
+ */
+function fixMentionRtl(mention: NzMentionComponent) {
+  const m = mention as unknown as MentionInternals;
+  const original = m.updatePositions.bind(m);
+  const patched = new WeakSet<FlexibleConnectedPositionStrategy>();
+  m.updatePositions = () => {
+    const ps = m.positionStrategy;
+    if (ps && !patched.has(ps)) {
+      patched.add(ps);
+      const setX = ps.withDefaultOffsetX.bind(ps);
+      ps.withDefaultOffsetX = (x: number) => setX(m.dir === 'rtl' ? x - m.triggerNativeElement.offsetWidth : x);
+    }
+    original();
+  };
+}
+
+const dedupe =(list: IMention[]) => list.filter((m, i) => list.findIndex((x) => x._id === m._id && x.type === m.type) === i);

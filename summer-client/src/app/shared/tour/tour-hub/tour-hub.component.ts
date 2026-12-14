@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, inject, input, signal } from '@angular/core';
 import { NzIconModule } from 'ng-zorro-antd/icon';
-import { CRX_URL, ExtensionService } from '../../../features/extension/extension.service';
 import { AltKeysService } from '../../keyboard/alt-keys.service';
 import { TourService } from '../tour.service';
 
@@ -18,9 +17,6 @@ const EDGE = 8;
 })
 export class TourHubComponent {
   readonly tour = inject(TourService);
-  /** The download link shows once the server reports a published extension package. */
-  readonly extension = inject(ExtensionService);
-  readonly crxUrl = CRX_URL;
   private readonly altKeys = inject(AltKeysService);
   readonly anchor = input.required<HTMLElement>();
 

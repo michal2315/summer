@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { ApiBulkResult, ApiQuery, ApiSummary, UserRef } from '../api-types';
-import { localDay, localTime, summaryBrief, toHtml } from '../format';
-import { bulkResult, day, id, query, saveStatus, summaryBrief as summaryBriefSchema, time } from '../schemas';
+import { ApiBulkResult, ApiQuery, ApiSumaroon, ApiSummary, UserRef } from '../api-types';
+import { localDay, localTime, summaryBrief, sumaroonOut, toHtml } from '../format';
+import { bulkResult, day, id, query, saveStatus, sumaroon as sumaroonSchema, summaryBrief as summaryBriefSchema, time } from '../schemas';
 import { queryFiltersShape, sortSchema, toSummerSearch } from '../search';
 import { SummerApi } from '../summer-api';
 import { defineTool, Tool, ToolInputError } from '../tool';
@@ -31,10 +31,8 @@ interface SummaryPayload {
   files: string[];
   isDraft: boolean;
   kind: ApiSummary['kind'];
-  parentId?: string | null;
   rangeStart?: string | null;
   rangeEnd?: string | null;
-  link?: string | null;
 }
 
 /** An existing summary as the payload that would save it unchanged (folders left as they are). */
@@ -56,10 +54,8 @@ function payloadOf(s: ApiSummary): SummaryPayload {
     files: s.files,
     isDraft: s.isDraft,
     kind: s.kind,
-    parentId: s.parentId ?? null,
     rangeStart: s.rangeStart ?? null,
     rangeEnd: s.rangeEnd ?? null,
-    link: s.link ?? null,
   };
 }
 
@@ -72,30 +68,26 @@ export const writingTools: Tool[] = [
     title: 'Create summary',
     description:
       'Writes a new summary. It is saved as a draft unless `publish` is true. ' +
-      'Kinds: summary (regular), running (a running summary over a date range: needs rangeStart and rangeEnd) and sumaroon ' +
-      '(an entry inside a running summary: needs runningSummaryId and an eventDate inside its range; it takes the running ' +
-      "summary's content type and inherits its permissions). " +
-      'Every summary except a sumaroon needs at least one permission group, and only groups you belong to ' +
+      'Kinds: summary (regular) and running (a running summary over a date range: needs rangeStart and rangeEnd). ' +
+      'To add an entry to a running summary, use add_sumaroon instead. ' +
+      'Every summary needs at least one permission group, and only groups you belong to ' +
       "(get_catalog → myPermissionGroups). Publishing needs the content type's required fields (get_catalog: required) filled in. " +
-      'Drafts and sumaroons cannot be put in folders. ' +
+      'Drafts cannot be put in folders. ' +
       'Example, a draft: {"title": "Weekly sync", "content": "First point\\nSecond point", "contentTypeId": "<from get_catalog>", ' +
-      '"permissionIds": ["<one of myPermissionGroups>"], "eventDate": "2026-11-18", "labels": ["sync"]}. ' +
-      'Example, a sumaroon: {"kind": "sumaroon", "runningSummaryId": "<id>", "title": "...", "content": "...", "eventDate": "<inside its range>"}.',
+      '"permissionIds": ["<one of myPermissionGroups>"], "eventDate": "2026-11-18", "labels": ["sync"]}.',
     input: {
       title: z.string().min(1).max(300),
       content: z.string().describe('The body. Plain text (one paragraph per line) or HTML.'),
       notes: z.string().optional().describe('Notes, plain text or HTML.'),
-      kind: z.enum(['summary', 'running', 'sumaroon']).optional().describe('Default: summary.'),
-      runningSummaryId: id.optional().describe('sumaroon only: the running summary it goes into.'),
-      contentTypeId: id.optional().describe('Content type id (get_catalog). Required except for a sumaroon.'),
+      kind: z.enum(['summary', 'running']).optional().describe('Default: summary.'),
+      contentTypeId: id.describe('Content type id (get_catalog).'),
       eventDate: day.optional().describe('When it happened (yyyy-MM-dd).'),
       eventTime: time.optional().describe('Time of the event (HH:mm), with eventDate.'),
       rangeStart: day.optional().describe('running only: first day of the range.'),
       rangeEnd: day.optional().describe('running only: last day of the range.'),
-      link: z.string().url().optional().describe('sumaroon only: source link (http/https).'),
       department: z.string().max(200).optional(),
       labels: z.array(z.string()).max(50).optional().describe('Label names. New names create new labels.'),
-      permissionIds: z.array(id).max(100).optional().describe('Permission groups that may see it. Required except for a sumaroon.'),
+      permissionIds: z.array(id).max(100).optional().describe('Permission groups that may see it. At least one.'),
       taggedUserIds: z.array(id).max(200).optional().describe('Users to tag (they get notified when it is published).'),
       taggedPermissionIds: z.array(id).max(100).optional().describe('Permission groups whose members count as tagged.'),
       fields: fieldValues.optional(),
@@ -106,20 +98,14 @@ export const writingTools: Tool[] = [
     write: { destructive: false },
     run: async (a, api) => {
       const kind = a.kind ?? 'summary';
-      if (kind === 'sumaroon' && !a.runningSummaryId) throw new ToolInputError('A sumaroon needs runningSummaryId.');
-      if (kind !== 'sumaroon' && a.runningSummaryId) throw new ToolInputError('Only a sumaroon goes into a running summary; set kind to "sumaroon".');
-      if (kind !== 'sumaroon' && !a.permissionIds?.length)
+      if (!a.permissionIds?.length)
         throw new ToolInputError('A summary needs at least one permission group (permissionIds). Ask the user which groups may see it; get_catalog lists myPermissionGroups.');
-
-      let contentType = a.contentTypeId;
-      if (kind === 'sumaroon') contentType = (await getSummary(api, a.runningSummaryId!)).contentType._id;
-      if (!contentType) throw new ToolInputError('contentTypeId is required (get_catalog lists content types).');
 
       const payload: SummaryPayload = {
         title: a.title,
         contentHtml: toHtml(a.content),
         notesHtml: a.notes ? toHtml(a.notes) : '',
-        contentType,
+        contentType: a.contentTypeId,
         eventDate: a.eventDate ?? null,
         eventSecTime: a.eventDate && a.eventTime ? a.eventTime : null,
         department: a.department ?? '',
@@ -132,10 +118,8 @@ export const writingTools: Tool[] = [
         files: [],
         isDraft: !a.publish,
         kind,
-        parentId: a.runningSummaryId ?? null,
         rangeStart: a.rangeStart ?? null,
         rangeEnd: a.rangeEnd ?? null,
-        link: a.link ?? null,
       };
       const created = await api.summary<ApiSummary>('POST', payload);
       return { created: summaryBrief(created), status: statusOf(created) };
@@ -161,7 +145,6 @@ export const writingTools: Tool[] = [
       eventTime: time.nullable().optional().describe('HH:mm, or null for no time.'),
       rangeStart: day.optional().describe('running only.'),
       rangeEnd: day.optional().describe('running only.'),
-      link: z.string().url().nullable().optional().describe('sumaroon only.'),
       department: z.string().max(200).optional(),
       labels: z.array(z.string()).max(50).optional().describe('Replaces the labels. For adding or removing a few, bulk_labels is simpler.'),
       permissionIds: z.array(id).max(100).optional().describe('Replaces the permission groups.'),
@@ -187,7 +170,6 @@ export const writingTools: Tool[] = [
       if (!p.eventDate) p.eventSecTime = null;
       if (a.rangeStart !== undefined) p.rangeStart = a.rangeStart;
       if (a.rangeEnd !== undefined) p.rangeEnd = a.rangeEnd;
-      if (a.link !== undefined) p.link = a.link;
       if (a.department !== undefined) p.department = a.department;
       if (a.labels !== undefined) p.labels = a.labels;
       if (a.permissionIds !== undefined) p.permissions = a.permissionIds;
@@ -200,10 +182,74 @@ export const writingTools: Tool[] = [
         p.summaryFields = [...values].map(([field, value]) => ({ field, value }));
       }
       if (a.publish) p.isDraft = false;
-      if (p.kind !== 'sumaroon' && !p.permissions.length) throw new ToolInputError('A summary needs at least one permission group.');
+      if (!p.permissions.length) throw new ToolInputError('A summary needs at least one permission group.');
 
       const updated = await api.summary<ApiSummary>('PUT', p);
       return { updated: summaryBrief(updated), status: statusOf(updated) };
+    },
+  }),
+
+  defineTool({
+    name: 'add_sumaroon',
+    title: 'Add sumaroon',
+    description:
+      'Adds a sumaroon (a short dated entry) to a running summary. Only its editors can (get_summary: canEdit). ' +
+      'The date must be inside the running summary\'s range; the sumaroon is seen by whoever sees the running summary. ' +
+      'Example: {"runningSummaryId": "<id>", "date": "2026-11-18", "content": "What happened", "link": "https://..."}.',
+    input: {
+      runningSummaryId: id,
+      date: day.describe('yyyy-MM-dd, inside the running summary\'s range.'),
+      content: z.string().min(1).describe('Plain text (one paragraph per line) or HTML.'),
+      link: z.string().url().optional().describe('Source link (http/https).'),
+    },
+    output: { created: sumaroonSchema },
+    write: { destructive: false },
+    run: async (a, api) => {
+      const created = await api.post<ApiSumaroon>(`/summary/${a.runningSummaryId}/sumaroons`, {
+        date: a.date,
+        link: a.link ?? '',
+        content: toHtml(a.content),
+      });
+      return { created: sumaroonOut(created) };
+    },
+  }),
+
+  defineTool({
+    name: 'update_sumaroon',
+    title: 'Update sumaroon',
+    description: 'Changes the date, content or link of a sumaroon; what you leave out stays. Only editors of its running summary can.',
+    input: {
+      runningSummaryId: id,
+      sumaroonId: id,
+      date: day.optional().describe('yyyy-MM-dd, inside the running summary\'s range.'),
+      content: z.string().min(1).optional().describe('Replaces the whole content. Plain text or HTML.'),
+      link: z.string().url().nullable().optional().describe('null removes the link.'),
+    },
+    output: { updated: sumaroonSchema },
+    write: { destructive: true, idempotent: true },
+    run: async (a, api) => {
+      const all = await api.get<ApiSumaroon[]>(`/summary/${a.runningSummaryId}/sumaroons`);
+      const current = all.find((m) => m._id === a.sumaroonId);
+      if (!current) throw new ToolInputError('No such sumaroon in this running summary.');
+      const updated = await api.put<ApiSumaroon>(`/summary/${a.runningSummaryId}/sumaroons/${a.sumaroonId}`, {
+        date: a.date ?? current.date,
+        link: a.link === undefined ? current.link : (a.link ?? ''),
+        content: a.content !== undefined ? toHtml(a.content) : current.content,
+      });
+      return { updated: sumaroonOut(updated) };
+    },
+  }),
+
+  defineTool({
+    name: 'delete_sumaroon',
+    title: 'Delete sumaroon',
+    description: 'Deletes a sumaroon from its running summary. Only editors of the running summary can. It cannot be undone.',
+    input: { runningSummaryId: id, sumaroonId: id },
+    output: { deleted: z.string() },
+    write: { destructive: true, idempotent: true },
+    run: async ({ runningSummaryId, sumaroonId }, api) => {
+      await api.delete(`/summary/${runningSummaryId}/sumaroons/${sumaroonId}`);
+      return { deleted: sumaroonId };
     },
   }),
 
@@ -230,7 +276,7 @@ export const writingTools: Tool[] = [
     description:
       'add: places summaries in a folder (they stay in their other folders). remove: takes them out of a folder. ' +
       'move: from one folder to another. You must manage the folders (list_folders: youManage) and be able to edit the summaries; ' +
-      'drafts and sumaroons cannot be placed. ' +
+      'drafts cannot be placed. ' +
       'Example, move two summaries from folder A to folder B: {"action": "move", "summaryIds": ["<id1>", "<id2>"], "fromFolderId": "<A>", "folderId": "<B>"}.',
     input: {
       action: z.enum(['add', 'remove', 'move']),
@@ -278,7 +324,7 @@ export const writingTools: Tool[] = [
     title: 'Save query',
     description:
       'Saves a search as a query, optionally with an alert that notifies you about new summaries it finds. ' +
-      'Filters are the same as search_summaries, minus department, unfiledOnly, kinds and runningSummaryId (queries do not keep those).',
+      'Filters are the same as search_summaries, minus department, unfiledOnly and kinds (queries do not keep those).',
     input: {
       name: z.string().min(1).max(120),
       ...queryFiltersShape,

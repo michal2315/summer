@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { SQL, and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { SQL, and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { CurrentUser } from '../auth/identity-provider';
 import { idsWhere, uuidArray } from '../common/sql';
 import { DatabaseService } from '../database/database.service';
@@ -62,7 +62,7 @@ export class FoldersRepository {
       })
       .from(folderSummaries)
       .innerJoin(summaries, eq(summaries.id, folderSummaries.summaryId))
-      .where(and(inArray(folderSummaries.folderId, folderIds), eq(summaries.isDraft, false)))
+      .where(and(inArray(folderSummaries.folderId, folderIds), eq(summaries.isDraft, false), isNull(summaries.deletedAt)))
       .groupBy(folderSummaries.folderId);
     for (const r of rows) counts.set(r.folderId, { visible: r.visible, hidden: r.hidden });
     return counts;

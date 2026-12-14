@@ -36,8 +36,6 @@ const PRESETS: { label: string; from: (today: Date) => Date }[] = [
 /** What the words tab offers to try (clicking one types it). */
 const EXAMPLES = ['השבוע', 'החודש שעבר', '3 חודשים אחרונים', 'מאז ינואר', 'בין מרץ למאי', '1/3 עד 15/4', 'לפני שבועיים', '2025'];
 
-type Draft = Record<DateField, string[] | null>;
-
 const day = (d: Date) => format(d, 'd/M/yy');
 /** ISO instants of local midnight (the server reads them as calendar days). */
 const toIso = (r: DaySpan): string[] => [startOfDay(r.from).toISOString(), startOfDay(r.to).toISOString()];
@@ -45,8 +43,8 @@ const fromIso = (r: string[] | null): DaySpan | null => (r?.length === 2 ? { fro
 export const describeSpan = (r: DaySpan) => (r.from.getTime() <= EARLIEST.getTime() ? `עד ${day(r.to)}` : r.from.getTime() === r.to.getTime() ? day(r.from) : `${day(r.from)} – ${day(r.to)}`);
 
 /**
- * The search's time range, edited in the pill's dropdown: per date (event / written), picked on a calendar or written in words
- * ("3 חודשים אחרונים", "מאז מרץ"). Nothing applies until "החלה"; "כל הזמנים" clears the date being edited.
+ * The search's time range, edited in the pill's dropdown: one range, on the event date or the written date (a toggle), picked
+ * on a calendar or written in words ("3 חודשים אחרונים", "מאז מרץ"). Nothing applies until "החלה"; "כל הזמנים" clears it.
  */
 @Component({
   selector: 'app-date-range-panel',
@@ -66,11 +64,12 @@ export class DateRangePanelComponent {
   readonly presets = PRESETS;
   readonly examples = EXAMPLES;
 
-  readonly draft = linkedSignal<Draft>(() => {
+  /** The range being edited (the event date's when both were applied). */
+  readonly draft = linkedSignal<string[] | null>(() => {
     const v = this.value();
-    return { dates: v.dates?.length === 2 ? v.dates : null, createdDates: v.createdDates?.length === 2 ? v.createdDates : null };
+    return v.dates?.length === 2 ? v.dates : v.createdDates?.length === 2 ? v.createdDates : null;
   });
-  /** Opens on the date that has a range (the event date when neither or both do). */
+  /** Which date the range is on: opens on the one that has a range (the event date when neither or both do). */
   readonly field = linkedSignal<DateField>(() => (this.value().createdDates?.length === 2 && this.value().dates?.length !== 2 ? 'createdDates' : 'dates'));
   readonly tab = signal(0);
   private readonly wordsInput = viewChild<ElementRef<HTMLInputElement>>('wordsInput');
@@ -82,7 +81,7 @@ export class DateRangePanelComponent {
   }
   readonly words = signal('');
 
-  readonly current = computed(() => fromIso(this.draft()[this.field()]));
+  readonly current = computed(() => fromIso(this.draft()));
   readonly picked = computed<Date[]>(() => {
     const r = this.current();
     return r ? [r.from, r.to] : [];
@@ -98,15 +97,20 @@ export class DateRangePanelComponent {
     const n = spanDays(r);
     return `${describeSpan(r)} · ${n === 1 ? 'יום אחד' : `${n.toLocaleString('he-IL')} ימים`}`;
   });
-  readonly has = (key: DateField) => !!this.draft()[key];
+  /** What "החלה" sends: the range on the chosen date, the other date cleared. */
+  private readonly patch = computed<DatesPatch>(() => {
+    const r = this.draft() ?? undefined;
+    return this.field() === 'dates' ? { dates: r, createdDates: undefined } : { dates: undefined, createdDates: r };
+  });
   readonly changed = computed(() => {
-    const d = this.draft();
-    const same = (a: string[] | null, b: string[] | undefined) => (a ?? []).join() === (b?.length === 2 ? b : []).join();
-    return !same(d.dates, this.value().dates) || !same(d.createdDates, this.value().createdDates);
+    const p = this.patch();
+    const v = this.value();
+    const same = (a: string[] | undefined, b: string[] | undefined) => (a ?? []).join() === (b?.length === 2 ? b : []).join();
+    return !same(p.dates, v.dates) || !same(p.createdDates, v.createdDates);
   });
 
   private set(r: DaySpan | null) {
-    this.draft.update((d) => ({ ...d, [this.field()]: r ? toIso(r) : null }));
+    this.draft.set(r ? toIso(r) : null);
   }
 
   preset(p: (typeof PRESETS)[number]) {
@@ -136,8 +140,7 @@ export class DateRangePanelComponent {
   }
 
   apply() {
-    const d = this.draft();
-    this.closed.emit({ dates: d.dates ?? undefined, createdDates: d.createdDates ?? undefined });
+    this.closed.emit(this.patch());
   }
 
   /** Enter in the words box applies what they read as (and does nothing while they don't). */

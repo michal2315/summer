@@ -11,7 +11,7 @@ import { FolderService, managedFolderPaths } from '../../../shared/services/fold
 import { bulkResultMessage } from '../bulk-scope';
 
 export interface BulkFolderData {
-  /** The selected summaries that may be placed (anything you see, except drafts and sumaroons). */
+  /** The selected summaries that may be placed (anything you see, except drafts). */
   summaryIds: string[];
   /** Why part of the selection is left out (empty when none is). */
   note: string;

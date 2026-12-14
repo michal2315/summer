@@ -11,6 +11,7 @@ $primary-pink: #ff4056;
 // functions (rgba() etc.) can't take a variable, so they use the raw hex: $primary-orange-hex / $orange-50-hex.
 $primary-orange-hex: #ff9155;
 $orange-50-hex: #fff5ee;
+$orange-strong-hex: #e8590c; // orange text on light tints (one place: styles.scss and the pouch chips read it)
 $primary-orange: var(--primary-orange);
 $pink-strong: #e8253d; // pink text on light tints (keeps contrast)
 $pink-50: #f7f7f7; // old UI: hover/selected tints are the flat app grays

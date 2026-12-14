@@ -22,6 +22,7 @@ export const ALT_KEYS = {
 
   help: { key: '/', label: 'כל קיצורי המקלדת', group: 'עזרה' },
   tour: { key: 'Q', label: 'סיור ועזרה', group: 'עזרה' },
+  feedback: { key: 'K', label: 'משוב על Summer החדש', group: 'עזרה' }, // pilot week only
 } as const satisfies Record<string, { key: string; label: string; group: string }>;
 
 export type AltKeyId = keyof typeof ALT_KEYS;

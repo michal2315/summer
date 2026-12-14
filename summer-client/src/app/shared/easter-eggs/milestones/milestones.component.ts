@@ -6,7 +6,8 @@ import { SkeletonComponent } from '../../components/skeleton/skeleton.component'
 import { confetti } from '../confetti';
 import { MILESTONES } from './milestones';
 
-const SEEN_KEY = 'seenMilestones';
+/** New key with the new milestone ids: what was seen of the old ones doesn't carry over. */
+const SEEN_KEY = 'seenMilestones.v2';
 
 /** A row of milestone badges for a profile. Earning a new one on your own profile gets confetti, once. */
 @Component({

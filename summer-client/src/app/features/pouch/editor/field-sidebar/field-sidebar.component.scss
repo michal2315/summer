@@ -1,6 +1,6 @@
 @use 'tokens' as *;
 
-$chip: #c2571b; // $orange-strong, as hex for rgba()
+$chip: $orange-strong-hex;
 $chip-bg: $orange-50-hex;
 
 :host {

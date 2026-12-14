@@ -1,0 +1,322 @@
+@use 'tokens' as *;
+
+// Unencapsulated (the picker draws on <body>): every class here is `feedback-` prefixed.
+
+// A round button like the preferences gear, in the Summer gradient, fixed in the corner away from the side nav
+// (RTL: bottom left) so it is on every page without covering a page's own top bar. Below modals (z-index 1000).
+.feedback-fab {
+  all: unset;
+  box-sizing: border-box;
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 900;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: $background;
+  color: $white;
+  box-shadow: $card-shadow-hover;
+  transition:
+    transform $transition,
+    box-shadow $transition;
+  &:hover {
+    background: $background-hover;
+    transform: translateY(-2px);
+  }
+  &:focus-visible {
+    box-shadow:
+      $card-shadow-hover,
+      0 0 0 3px rgba($primary-pink, 0.35);
+  }
+  &.busy {
+    cursor: progress;
+  }
+}
+
+.feedback-fab-icon {
+  font-size: 20px;
+}
+
+// ---------- The form (nzClassName="feedback-modal" on the dialog) ----------
+
+.feedback-modal {
+  .ant-modal-content {
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .ant-modal-body {
+    padding: 0 24px 8px;
+  }
+  .ant-modal-footer {
+    border-top: 0;
+    padding: 8px 24px 20px;
+  }
+  .ant-modal-close {
+    z-index: 2;
+  }
+}
+
+.feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+// Summy and the question, on a soft Summer-gradient band across the top of the dialog.
+.feedback-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 -24px;
+  padding: 22px 28px 18px;
+  background: linear-gradient(135deg, #fff5ee 0%, #ffe9ec 100%);
+}
+
+.feedback-hero-summy {
+  margin: -4px 0 -8px;
+}
+
+.feedback-hero-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: $dark-blue;
+  line-height: 1.3;
+}
+
+.feedback-hero-sub {
+  color: $dark-gray;
+  margin-top: 2px;
+}
+
+.feedback-kinds {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.feedback-kind {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1px solid $border-color;
+  background: $white;
+  color: $dark-blue;
+  transition:
+    border-color $transition,
+    background $transition,
+    transform $transition;
+  &:hover {
+    border-color: $gray;
+    transform: translateY(-1px);
+  }
+  &:focus-visible {
+    box-shadow: $focus-ring;
+  }
+  &.on {
+    border-color: transparent;
+    background: $background;
+    color: $white;
+    box-shadow: 0 4px 14px rgba($primary-pink, 0.3);
+  }
+}
+
+.feedback-kind-icon {
+  font-size: 20px;
+}
+
+.feedback-kind-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.feedback-text {
+  resize: vertical;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.feedback-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 34px;
+}
+
+.feedback-pick-btn {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  border: 1px dashed #d9d9d9;
+  color: $dark-blue;
+  font-size: 13px;
+  transition:
+    border-color $transition,
+    background $transition;
+  &:hover,
+  &:focus-visible {
+    border-color: $primary-pink;
+    background: #fff7f8;
+  }
+}
+
+.feedback-optional {
+  color: $gray;
+}
+
+.feedback-pick-icon {
+  color: $primary-pink;
+}
+
+.feedback-picked {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: $dark-blue;
+  font-size: 13px;
+}
+
+.feedback-unpick {
+  all: unset;
+  cursor: pointer;
+  color: $gray;
+  &:hover,
+  &:focus-visible {
+    color: $dark-blue;
+  }
+}
+
+.feedback-link {
+  all: unset;
+  cursor: pointer;
+  flex: none;
+  color: $gray;
+  font-size: 12px;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  &:hover,
+  &:focus-visible {
+    color: $dark-blue;
+  }
+}
+
+.feedback-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.feedback-sends {
+  color: $gray;
+  font-size: 12px;
+}
+
+.feedback-problems {
+  color: $error-color;
+}
+
+.feedback-details {
+  margin: 0;
+  max-height: 220px;
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: $border-radius;
+  background: $app-background;
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.feedback-modal .feedback-send.ant-btn-primary {
+  min-width: 96px;
+  border: 0;
+  background: $background;
+  box-shadow: 0 4px 12px rgba($primary-pink, 0.3);
+  &:hover:not([disabled]) {
+    background: $background-hover;
+  }
+  &[disabled] {
+    background: $input-color;
+    box-shadow: none;
+  }
+}
+
+// After sending
+.feedback-thanks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 36px 0 28px;
+  animation: feedback-pop 0.35s ease-out;
+}
+
+.feedback-thanks-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: $dark-blue;
+  margin-top: 8px;
+}
+
+.feedback-thanks-text {
+  color: $dark-gray;
+}
+
+@keyframes feedback-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+// "Point at it" mode (element-picker.ts).
+.feedback-picking,
+.feedback-picking * {
+  cursor: crosshair !important;
+}
+
+.feedback-pick-outline {
+  position: fixed;
+  z-index: 100000;
+  pointer-events: none;
+  border: 2px solid $primary-pink;
+  border-radius: 4px;
+  background: rgba($primary-pink, 0.08);
+  transition: all 0.06s linear;
+}
+
+.feedback-pick-hint {
+  position: fixed;
+  z-index: 100001;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: $dark-blue;
+  color: $white;
+  font-size: 13px;
+  box-shadow: $shadow;
+}

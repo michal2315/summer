@@ -2,7 +2,7 @@ import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import * as XLSX from 'xlsx';
 import { z } from 'zod';
 import { CurrentUser } from '../auth/identity-provider';
-import { ApiSummary } from '../common/api-types';
+import { ApiSumaroon, ApiSummary } from '../common/api-types';
 import { escapeHtml, htmlToText } from '../common/html';
 import { zonedDate } from '../common/time';
 import { parse, unique, zId } from '../common/validation';
@@ -67,19 +67,25 @@ export class ExcelService {
     const ids = await this.exportIds(me, parse(exportBody, body), POUCH_MAX + 1);
     const summaries: ApiSummary[] = [];
     const wanted = ids.slice(0, POUCH_MAX);
-    for (let i = 0; i < wanted.length; i += EXPORT_CHUNK) summaries.push(...(await this.summaries.hydrate(me, wanted.slice(i, i + EXPORT_CHUNK))));
+    for (let i = 0; i < wanted.length; i += EXPORT_CHUNK) summaries.push(...(await this.summaries.hydrate(me, wanted.slice(i, i + EXPORT_CHUNK), { withSumaroons: true })));
     const order = new Map(wanted.map((id, i) => [id, i]));
     summaries.sort((x, y) => (order.get(x._id) ?? 0) - (order.get(y._id) ?? 0));
     return { summaries, capped: ids.length > POUCH_MAX };
   }
 
-  /** Header row + one row per requested visible summary (shared with the Word export). */
+  /**
+   * Header row + one row per requested visible summary (shared with the Word export). A running summary is exported
+   * whole: a row of its own, then a row per sumaroon.
+   */
   async rows(me: CurrentUser, req: ExportRequest): Promise<string[][]> {
     const ids = await this.exportIds(me, req);
 
     const rows: string[][] = [['כותרת', 'מחבר', 'סוג', 'תאריך האירוע', 'תגיות', 'תוכן']];
     for (let i = 0; i < ids.length; i += EXPORT_CHUNK) {
-      for (const s of await this.summaries.hydrate(me, ids.slice(i, i + EXPORT_CHUNK))) rows.push(this.exportRow(s));
+      for (const s of await this.summaries.hydrate(me, ids.slice(i, i + EXPORT_CHUNK), { withSumaroons: true })) {
+        rows.push(this.exportRow(s));
+        for (const m of s.sumaroons ?? []) rows.push(this.sumaroonRow(s, m));
+      }
     }
     return rows;
   }
@@ -141,6 +147,13 @@ export class ExcelService {
       s.labels.map((l) => l.name).join(', '),
       htmlToText(s.content),
     ];
+  }
+
+  private sumaroonRow(running: ApiSummary, m: ApiSumaroon): string[] {
+    const [y, mo, d] = m.date.split('-');
+    const text = htmlToText(m.content);
+    return [`תמציתונית · ${running.title}`, m.user.fullName, running.contentType.displayName, `${d}/${mo}/${y}`, '', m.link ? `${text}
+${m.link}` : text];
   }
 
   /** Spreadsheet date cell (formatted yyyy-mm-dd, or free text) → yyyy-MM-dd, or undefined. */

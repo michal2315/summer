@@ -36,6 +36,7 @@
     "dompurify": "^3.4.17",
     "fflate": "^0.8.3",
     "html2canvas": "^1.4.1",
+    "html2canvas-pro": "2.6.6",
     "ng-zorro-antd": "^19.3.1",
     "ngx-quill": "^27.1.2",
     "quill": "^2.0.3",

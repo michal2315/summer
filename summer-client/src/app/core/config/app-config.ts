@@ -19,7 +19,6 @@ export interface AppEnvironment {
   /** Avatar image template; `{username}` is substituted. Empty → initials only. */
   avatarUrl: string;
   userMonitoring: string;
-  notificationsPollMs: number;
   maxToExport: number;
   /** Feature flags: off hides the feature's entry points. Override per deployment in env-config.js (`features: { pouch: true }`). */
   features: AppFeatures;
@@ -28,6 +27,8 @@ export interface AppEnvironment {
 export interface AppFeatures {
   /** Pouch: personal export formats (export menu, profile shelf). */
   pouch: boolean;
+  /** Pilot week: the feedback button in the side nav, and the recording that feeds it. Temporary. */
+  feedback: boolean;
 }
 
 declare global {

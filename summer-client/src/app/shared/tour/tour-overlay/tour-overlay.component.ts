@@ -28,7 +28,7 @@ interface KeyHint {
 
 /**
  * Rendered once in the app root: the tour's spotlight (four dimming blocks around a ring) and step bubble,
- * the "?" hub, and the what's-new nudge. Positions are written straight to the DOM every frame so the
+ * the "?" hub. Positions are written straight to the DOM every frame so the
  * spotlight follows its element through scrolling, resizing and layout changes without change detection.
  */
 @Component({
@@ -63,10 +63,6 @@ export class TourOverlayComponent {
       return { keys: combo.split('+'), label: label.join(' ') };
     }),
   );
-  readonly unseenNewTitles = computed(() => {
-    const list = this.tour.unseenNew();
-    return list.slice(0, 2).map((s) => s.title).join(', ') + (list.length > 2 ? '…' : '');
-  });
 
   private target: HTMLElement | null = null;
   private token = 0;

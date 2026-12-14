@@ -29,10 +29,9 @@ export const extraFiltersShape = {
   department: z.string().max(200).optional().describe('Only summaries of this department (exact).'),
   unfiledOnly: z.boolean().optional().describe('Only summaries that are in no folder.'),
   kinds: z
-    .array(z.enum(['summary', 'running', 'sumaroon']))
+    .array(z.enum(['summary', 'running']))
     .optional()
-    .describe('Only these kinds: summary (regular), running (a running summary over a date range) or sumaroon (an entry inside a running summary). Default: all.'),
-  runningSummaryId: id.optional().describe('Only the sumaroons of this running summary.'),
+    .describe('Only these kinds: summary (regular) or running (a running summary over a date range; its entries, sumaroons, are searched with it). Default: all.'),
 };
 
 export const SORTS = ['eventDate', '-eventDate', 'creationDate', '-creationDate', 'modifyDate', '-modifyDate', 'title', '-title'] as const;
@@ -75,7 +74,6 @@ export function toSummerSearch(f: QueryFilters & Partial<ExtraFilters>): Record<
       department: f.department || undefined,
       noFolder: f.unfiledOnly || undefined,
       kinds: nonEmpty(f.kinds),
-      parentId: f.runningSummaryId,
     }).filter(([, v]) => v !== undefined),
   );
 }

@@ -25,25 +25,6 @@
       }
     </div>
 
-    @if (s.parent; as p) {
-      <div class="running-header" role="region" aria-label="תמצית הרצף">
-        <div class="part-of">
-          <span nz-icon nzType="unordered-list"></span>
-          <span class="muted">תמציתונית מתוך</span>
-          <button nz-button nzType="link" class="parent-link" (click)="openParent(p._id)">{{ p.title }}</button>
-        </div>
-        <div class="inherited">
-          <span class="muted">{{ p.rangeStart | dateFormat: 'dd/MM/yyyy' }} – {{ p.rangeEnd | dateFormat: 'dd/MM/yyyy' }}</span>
-          @for (l of p.labels; track l.name) {
-            <nz-tag class="label-chip" (click)="searchLabel(l.name)">{{ l.name }}</nz-tag>
-          }
-          @for (perm of p.permissions; track perm._id) {
-            <span class="perm"><span class="dot" [style.background]="perm.color"></span>{{ perm.name }}</span>
-          }
-        </div>
-      </div>
-    }
-
     <div class="author">
       <app-avatar [user]="s.user" [isDraft]="s.isDraft" [size]="36" />
       <div>
@@ -123,9 +104,6 @@
     </nz-collapse>
 
     <div class="title" role="heading" aria-level="1" [innerHTML]="s.title | highlight: search() : T.Title"></div>
-    @if (s.link) {
-      <a class="source-link" [href]="s.link" target="_blank" rel="noopener noreferrer" dir="ltr"><span nz-icon nzType="link"></span> {{ s.link }}</a>
-    }
 
     <div class="ql-container ql-snow read-only content">
       <div class="ql-editor" [innerHTML]="s.content | richHtml: search() : T.Content"></div>
@@ -143,9 +121,6 @@
     @if (s.labels.length) {
       <div class="labels">
         <app-capsule-catch [summary]="s" [search]="search()" />
-        @if (s.parent) {
-          <span class="muted">תגיות נוספות:</span>
-        }
         @for (l of s.labels; track l.name) {
           <nz-tag class="label-chip" (click)="searchLabel(l.name)"><span [innerHTML]="l.name | highlight: search() : T.Label"></span></nz-tag>
         }
@@ -166,9 +141,6 @@
 
     @if (s.permissions.length) {
       <div class="permissions">
-        @if (s.parent) {
-          <span class="muted">הרשאות נוספות:</span>
-        }
         @for (p of s.permissions; track p._id) {
           <span class="perm"><span class="dot" [style.background]="p.color"></span>{{ p.name }}</span>
         }

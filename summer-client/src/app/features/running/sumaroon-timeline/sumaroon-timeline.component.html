@@ -1,124 +1,71 @@
+<div class="toolbar">
+  <nz-input-group class="search" [nzPrefix]="searchIcon">
+    <input nz-input type="search" [ngModel]="text()" (ngModelChange)="onText($event)" [placeholder]="'חיפוש בתוך ' + running().title" aria-label="חיפוש בתמציתוניות" />
+  </nz-input-group>
+  <ng-template #searchIcon><span nz-icon nzType="search"></span></ng-template>
+  <button nz-button nzType="text" type="button" (click)="toggleOrder()" [nz-tooltip]="order() === 'asc' ? 'מהמוקדם למאוחר' : 'מהמאוחר למוקדם'" aria-label="סדר התמציתוניות">
+    <span nz-icon [nzType]="order() === 'asc' ? 'sort-ascending' : 'sort-descending'"></span>
+  </button>
+  <span class="count">{{ sumaroons().length }} תמציתוניות</span>
+  <span class="spacer"></span>
+  @if (canEdit() && !adding()) {
+    <button nz-button nzType="primary" type="button" (click)="startAdd()"><span nz-icon nzType="plus"></span> תמציתונית</button>
+  }
+</div>
+
+@if (adding()) {
+  <app-sumaroon-editor class="new" [running]="running()" (saved)="closeEditor()" (cancelled)="closeEditor()" />
+}
+
 <ol class="timeline" aria-label="ציר התמציתוניות">
   @for (month of months(); track month.key) {
     <li class="month">
       <div class="month-label" role="heading" aria-level="3">{{ month.label }}</div>
     </li>
-    @for (step of month.steps; track step.summary._id) {
-      @let s = step.summary;
-      <li class="step" [attr.data-summary-id]="s._id" [class.open]="s._id === openId()" [class.selected]="store.selected().has(s._id)">
+    @for (step of month.steps; track step.sumaroon._id) {
+      @let m = step.sumaroon;
+      <li class="step" [attr.data-sumaroon-id]="m._id" [class.open]="m._id === editingId()">
         <div class="when">
-          @if (step.date) {
-            <div class="day">{{ step.date | dateFormat: 'dd/MM/yyyy' }}</div>
-            @if (step.time) {
-              <div class="time">{{ step.time | dateFormat: 'HH:mm' }}</div>
-            }
-          } @else {
-            <div class="day muted">ללא תאריך</div>
-          }
+          <div class="day">{{ m.date | dateFormat: 'dd/MM/yyyy' }}</div>
         </div>
 
-        <div class="rail" aria-hidden="true"><span class="dot" [style.--dot]="s.color || null"></span></div>
+        <div class="rail" aria-hidden="true"><span class="dot"></span></div>
 
         <div class="what">
-          @if (store.selectMode()) {
-            <label nz-checkbox [nzChecked]="store.selected().has(s._id)" (nzCheckedChange)="store.toggleSelected(s._id)" aria-label="בחירת התמציתונית"></label>
-          }
-          @if (prefs.liteSumaroons()) {
-            <!-- Small sumaroon: same timeline row, but just the event itself — what happened, and its link. -->
-            <div class="content lite">
-              <span class="number">{{ step.number }}</span>
-              <span class="lite-text" [innerHTML]="s.content | plainText | highlight: search() : T.Content"></span>
-              @if (s.link) {
-                <a class="lite-icon" [href]="s.link" target="_blank" rel="noopener noreferrer" [nz-tooltip]="s.link" aria-label="קישור"><span nz-icon nzType="link"></span></a>
+          @if (m._id === editingId()) {
+            <app-sumaroon-editor class="edit" [running]="running()" [sumaroon]="m" (saved)="closeEditor()" (cancelled)="closeEditor()" />
+          } @else {
+            <div class="content">
+              @if (step.number !== null) {
+                <span class="number">{{ step.number }}</span>
               }
-              @if (unread(s)) {
-                <span class="unread" aria-label="טרם נקרא"></span>
+              <div class="body">
+                <div class="ql-container ql-snow read-only text">
+                  <div class="ql-editor" [innerHTML]="m.content | richHtml: highlight() : T.Content"></div>
+                </div>
+                <div class="by">{{ m.user.fullName }}</div>
+              </div>
+              @if (m.link) {
+                <a class="icon" [href]="m.link" target="_blank" rel="noopener noreferrer" [nz-tooltip]="m.link" aria-label="קישור"><span nz-icon nzType="link"></span></a>
               }
-              @if (s.user._id === users.userId()) {
-                <a class="lite-icon lite-edit" [routerLink]="['/summaries', s._id, 'edit']" nz-tooltip="עריכה" aria-label="עריכת התמציתונית"><span nz-icon nzType="edit"></span></a>
+              @if (canEdit()) {
+                <button type="button" class="icon on-hover" (click)="edit(m)" nz-tooltip="עריכה" aria-label="עריכת התמציתונית"><span nz-icon nzType="edit"></span></button>
+                <button type="button" class="icon on-hover danger" (click)="remove(m)" nz-tooltip="מחיקה" aria-label="מחיקת התמציתונית"><span nz-icon nzType="delete"></span></button>
               }
             </div>
-          } @else {
-          <button
-            type="button"
-            class="content"
-            nz-popover
-            [nzPopoverContent]="details"
-            nzPopoverTrigger="hover"
-            [nzPopoverPlacement]="['bottomRight', 'topRight']"
-            [nzPopoverMouseEnterDelay]="0.4"
-            nzPopoverOverlayClassName="sumaroon-details-popover"
-            (click)="toggle.emit(s)"
-            [attr.aria-expanded]="s._id === openId()"
-          >
-            <span class="number">{{ step.number }}</span>
-            <span class="text">
-              <span class="title" [innerHTML]="s.title | highlight: search() : T.Title"></span>
-              <span class="preview" [innerHTML]="s.content | plainText: 400 | highlight: search() : T.Content"></span>
-            </span>
-            @if (unread(s)) {
-              <span class="unread" aria-label="טרם נקרא"></span>
-            }
-          </button>
           }
         </div>
-
-        <ng-template #details>
-          <div class="sumaroon-details">
-            <div class="d-who"><app-avatar [user]="s.user" [isDraft]="s.isDraft" [size]="22" /> {{ s.user.fullName }}@if (s.department || s.user.department) {<span class="d-muted"> · {{ s.department || s.user.department }}</span>}</div>
-            @if (s.eventDate) {
-              <div><span nz-icon nzType="calendar"></span> תאריך האירוע: {{ s.eventDate | dateFormat: 'dd/MM/yyyy' }}{{ s.eventSecTime ? ' ' + (s.eventSecTime | dateFormat: 'HH:mm') : '' }}</div>
-            }
-            <div><span nz-icon nzType="clock-circle"></span> נכתב: {{ s.creationDate | dateFormat }}</div>
-            @if (s.modifyDate && s.modifyDate !== s.creationDate) {
-              <div><span nz-icon nzType="edit"></span> עודכן: {{ s.modifyDate | dateFormat }}</div>
-            }
-            <div><app-content-type-icon [type]="s.contentType" /> {{ s.contentType.displayName }}</div>
-            @if (s.link) {
-              <a class="d-link" [href]="s.link" target="_blank" rel="noopener noreferrer"><span nz-icon nzType="link"></span> <span class="d-url" dir="ltr">{{ s.link }}</span></a>
-            }
-            @for (f of s.folders; track f._id) {
-              <div><span nz-icon nzType="folder"></span> {{ f.name }}</div>
-            }
-            @for (f of s.summaryFields ?? []; track f.field._id) {
-              <div><span class="d-strong">{{ f.field.name }}:</span> {{ f.value }}</div>
-            }
-            @if (labelNames(s).length) {
-              <div class="d-chips">
-                @for (l of labelNames(s); track l) {
-                  <span class="d-chip">{{ l }}</span>
-                }
-              </div>
-            }
-            @if (s.permissions.length) {
-              <div><span nz-icon nzType="lock"></span> הרשאות נוספות: {{ permissionNames(s) }}</div>
-            }
-            <div class="d-stats">
-              @if (s.isDraft) {
-                <span class="d-draft">טיוטה</span>
-              }
-              <span><span nz-icon nzType="message"></span> {{ s.comments.length }}</span>
-              @if (s.files.length) {
-                <span><span nz-icon nzType="paper-clip"></span> {{ s.files.length }}</span>
-              }
-              @if (s.isFavorite) {
-                <span><span nz-icon nzType="star" nzTheme="fill"></span></span>
-              }
-            </div>
-            <div class="d-muted">לחיצה לפתיחת התמציתונית</div>
-          </div>
-        </ng-template>
       </li>
     }
   }
 </ol>
 
-@if (store.loading()) {
-  <app-skeleton class="loader" variant="timeline" [count]="store.summaries().length ? 2 : 5" />
-} @else if (store.loaded() && !store.summaries().length) {
-  <nz-empty class="empty" nzNotFoundImage="simple" nzNotFoundContent="עדיין אין תמציתוניות — הוסיפו את הראשונה בכפתור ״תמציתונית״" />
-}
-
-@if (store.hasMore()) {
-  <div class="sentinel" (appInView)="store.loadMore()" [appInViewKey]="store.summaries().length"></div>
+@if (loading() && !sumaroons().length) {
+  <app-skeleton class="loader" variant="timeline" [count]="5" />
+} @else if (!loading() && !sumaroons().length) {
+  <nz-empty
+    class="empty"
+    nzNotFoundImage="simple"
+    [nzNotFoundContent]="text().trim() ? 'אין תמציתוניות שמתאימות לחיפוש' : canEdit() ? 'עדיין אין תמציתוניות — הוסיפו את הראשונה בכפתור ״תמציתונית״' : 'עדיין אין תמציתוניות בתמצית הרצף הזו'"
+  />
 }
