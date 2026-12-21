@@ -1,0 +1,22 @@
+flowchart TB
+  app["AppModule"]
+  subgraph global["Global"]
+    cfg["ConfigModule<br/>APP_CONFIG (zod)"]
+    db["DatabaseModule<br/>DatabaseService"]
+    auth["AuthModule<br/>global guard"]
+    caps["CapsulesModule<br/>MockCapsuleProvider"]
+  end
+  sum["SummariesModule<br/>summaries, sumaroons, files,<br/>excel, word, trash, feed"]
+  fold["FoldersModule<br/>folders, legacy staging"]
+  q["QueriesModule"]
+  n["NotificationsModule<br/>MailWorker"]
+  u["UsersModule"]
+  ug["UserGroupsModule"]
+  p["PouchModule"]
+  other["Permissions, ContentTypes, Labels,<br/>Comments, Milestones, WhatsNew"]
+  pf["PilotFeedbackModule<br/>(temporary)"]
+  app --> global
+  app --> sum & fold & q & n & u & ug & p & other & pf
+  sum --> n
+  sum --> q
+  fold --> sum

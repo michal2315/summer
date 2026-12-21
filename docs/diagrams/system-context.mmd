@@ -1,0 +1,22 @@
+flowchart LR
+  user(["Summer users<br/>(browser, Hebrew RTL)"])
+  ai(["AI assistant<br/>(Claude Code / Desktop)"])
+  subgraph summer["Summer"]
+    client["summer-client<br/>Angular 19 static files"]
+    server["summer-server<br/>NestJS, /api, :8080"]
+    mcp["summer-mcp<br/>MCP server, :8090"]
+    disk[("UPLOAD_DIR<br/>attachments")]
+  end
+  pg[("PostgreSQL 17")]
+  caps["Capsules service<br/>(mock today)"]
+  idp["Identity provider<br/>(see Login)"]
+  mail["Microsoft Graph / SMTP<br/>(log only by default)"]
+  viewer["pilot-feedback-viewer<br/>read-only, :4321"]
+  user --> client -- "REST /api (same origin)" --> server
+  ai -- "MCP over HTTP or stdio" --> mcp -- "REST /api, bearer token" --> server
+  server --> pg
+  server --> disk
+  server --> caps
+  server --> idp
+  server -- "MailWorker" --> mail
+  viewer -- "SQL, read only" --> pg

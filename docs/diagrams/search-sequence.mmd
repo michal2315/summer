@@ -1,0 +1,15 @@
+sequenceDiagram
+  actor U as User
+  participant B as Search box
+  participant L as SummaryListStore
+  participant S as SummariesService
+  participant DB as PostgreSQL
+  U->>B: types "@dana :label:urgent #capsule"
+  B->>B: search-syntax.ts marks operators (U+2063)
+  B->>L: search to URL query params
+  L->>S: GET /api/summary/user/:id?q=...&adv=...&dates=...
+  S->>S: summary-search.ts parseQuery, resolve capsules
+  S->>DB: ILIKE on folded text + access predicates, page
+  S-->>L: summaries + lengths
+  L->>S: GET /api/summary/access-stats (hidden matches)
+  L-->>U: cards with highlights and match snippets

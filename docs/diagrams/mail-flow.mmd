@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant C as Client
+  participant S as SummariesService
+  participant N as NotificationsService
+  participant DB as PostgreSQL
+  participant W as MailWorker (every 30 s)
+  participant M as Mailer (Graph / SMTP / log)
+  C->>S: POST /api/summary (publish)
+  S->>DB: BEGIN, insert summary and relations
+  S->>N: fan out tag, follow, alert notifications
+  N->>DB: insert notifications with mail / digest flags
+  S->>DB: COMMIT
+  S-->>C: ApiSummary
+  W->>DB: claim rows with mail flag (FOR UPDATE SKIP LOCKED), clear flag
+  W->>DB: re-check recipient can still see the summary
+  W->>M: send (up to 5 attempts)
+  Note over W,M: after DIGEST_HOUR: one digest per user, grouped by alert
