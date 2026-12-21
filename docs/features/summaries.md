@@ -42,7 +42,7 @@ A summary is either a regular summary or a running summary (see [Running summari
 
 - `GET /summary/:id/:isMine`: the second segment is a leftover and is ignored.
 - Labels exist only through summaries: saving a summary with a new label creates it.
-- Drafts cannot be placed in folders and are visible only to their writer.
+- Drafts cannot be placed in folders.
 - The client does not send `version`, so two people editing the same summary at once overwrite each other (last save wins).
 - `DECISIONS.md` L1 says deletion is permanent; the code has had a trash since migration `0030`.
 
