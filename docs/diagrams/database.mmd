@@ -1,0 +1,49 @@
+erDiagram
+  users ||--o{ summaries : "created_by"
+  content_types ||--o{ summaries : "content_type_id"
+  summaries ||--o{ sumaroons : "running_summary_id"
+  summaries ||--o{ comments : ""
+  summaries ||--o{ summary_labels : ""
+  labels ||--o{ summary_labels : ""
+  summaries ||--o{ summary_fields : ""
+  fields ||--o{ summary_fields : ""
+  summaries ||--o{ summary_files : ""
+  summaries ||--o{ folder_summaries : ""
+  folders ||--o{ folder_summaries : ""
+  folders ||--o{ folders : "parent_id"
+  users ||--o{ queries : "owner_id"
+  queries ||--o{ query_alerts : ""
+  users ||--o{ query_alerts : ""
+  users ||--o{ notifications : "recipient"
+  summaries ||--o{ notifications : ""
+  users ||--o{ pouch_formats : "owner_id"
+  users ||--o{ user_groups : "owner_id"
+  summaries {
+    uuid id
+    text title
+    text content_html
+    enum kind
+    bool is_draft
+    timestamptz event_date
+    int version
+    timestamptz deleted_at
+  }
+  sumaroons {
+    uuid id
+    date date
+    text link
+    text content_html
+  }
+  folders {
+    uuid id
+    text name
+    uuid parent_id
+    bool is_legacy_root
+  }
+  notifications {
+    uuid id
+    enum kind
+    bool mail
+    bool digest
+    timestamptz viewed_at
+  }

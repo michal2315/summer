@@ -1,0 +1,12 @@
+sequenceDiagram
+  participant A as AI assistant
+  participant M as summer-mcp (POST /mcp)
+  participant S as summer-server /api
+  A->>M: tools/call search_summaries {text, bucket}
+  M->>M: zod-check input, build search params
+  M->>S: GET /user (own id)
+  M->>S: GET /summary/user/:me?q=...&summarySearch=SUMMARY
+  S-->>M: summaries + lengths
+  M->>M: HTML to text, brief shape
+  M-->>A: structuredContent + JSON text
+  Note over M,S: every call uses one bearer token, so the server's checks apply

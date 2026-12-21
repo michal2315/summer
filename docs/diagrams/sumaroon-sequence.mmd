@@ -1,0 +1,12 @@
+sequenceDiagram
+  actor U as Editor
+  participant P as RunningPage / sumaroon-editor
+  participant S as SumaroonsController / Service
+  participant DB as PostgreSQL
+  U->>P: add sumaroon (date in range, link, text)
+  P->>S: POST /api/summary/:id/sumaroons
+  S->>DB: lock running summary, check it is running and editable
+  S->>DB: insert sumaroon (trigger checks the date range)
+  S->>DB: notifications for followers and alerts (if published)
+  S-->>P: ApiSumaroon
+  P->>P: SumaroonService.changed$ refreshes the timeline

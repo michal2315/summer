@@ -1,0 +1,14 @@
+flowchart TB
+  ui["Client"] -- "save summary, comment,<br/>sumaroon, folder change" --> api["summer-server"]
+  api --> tx{{"One transaction"}}
+  tx --> rows[("summaries and related tables")]
+  tx --> notif[("notifications<br/>mail / digest flags")]
+  tx --> files[("UPLOAD_DIR files")]
+  notif --> worker["MailWorker every 30 s"]
+  worker --> out["Graph / SMTP / log"]
+  ui -- "list, search, tree" --> api
+  api -- "ILIKE search, access checks" --> rows
+  ui -- "bell, feed (on tab visible)" --> api
+  api --> notif
+  api -- "Excel, Word, Pouch docx" --> ui
+  mcp["summer-mcp"] -- "same REST calls" --> api
