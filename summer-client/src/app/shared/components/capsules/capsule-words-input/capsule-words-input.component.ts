@@ -27,6 +27,8 @@ const POSITIONS: ConnectedPosition[] = [
 })
 export class CapsuleWordsInputComponent implements ControlValueAccessor {
   readonly placeholder = input('מילה + Enter, או # לכמוסה');
+  /** False: plain chips, where `#` is just a character. */
+  readonly capsules = input(true);
 
   private readonly draftInput = viewChild.required<ElementRef<HTMLInputElement>>('draftInput');
 
@@ -45,7 +47,7 @@ export class CapsuleWordsInputComponent implements ControlValueAccessor {
   /** What follows `#` in the draft; null when not typing a capsule. */
   readonly capsuleQuery = computed(() => {
     const d = this.draft();
-    return this.focused() && !this.dismissed() && d.startsWith('#') ? d.slice(1) : null;
+    return this.capsules() && this.focused() && !this.dismissed() && d.startsWith('#') ? d.slice(1) : null;
   });
   private readonly suggestions = capsuleSuggestions(this.capsuleQuery);
   readonly items = this.suggestions.items;
@@ -61,7 +63,7 @@ export class CapsuleWordsInputComponent implements ControlValueAccessor {
 
   onDraft(text: string) {
     // A typed or pasted comma ends a word.
-    if (text.includes(',') && !text.startsWith('#')) {
+    if (text.includes(',') && !this.typingCapsule(text)) {
       this.add(text.split(','));
       return;
     }
@@ -92,8 +94,17 @@ export class CapsuleWordsInputComponent implements ControlValueAccessor {
 
   onBlur() {
     this.focused.set(false);
-    if (!this.draft().startsWith('#')) this.add([this.draft()]);
+    this.commit();
     this.onTouched();
+  }
+
+  /** Turns the typed word into a chip (a half-typed capsule stays, as it needs picking from the list). */
+  commit() {
+    if (!this.typingCapsule(this.draft())) this.add([this.draft()]);
+  }
+
+  private typingCapsule(text: string) {
+    return this.capsules() && text.startsWith('#');
   }
 
   pick(c: ICapsule) {

@@ -67,6 +67,31 @@ export interface ApiUserGroup {
   updateDate: string;
 }
 
+/** A personal export format ("pouch"): a Tiptap document with field placeholders that an export fills in. */
+export interface ApiPouchFormat {
+  _id: string;
+  name: string;
+  mode: 'perSummary' | 'combined';
+  /** Tiptap JSON */
+  doc: Record<string, unknown>;
+  page: { orientation: 'portrait' | 'landscape'; margins: 'narrow' | 'normal' | 'wide' };
+  /** only the owner's own flag; false on others' formats */
+  isFavorite: boolean;
+  /** others can find, use and copy it */
+  isShared: boolean;
+  /** the caller owns it */
+  isMine: boolean;
+  /** the caller's relation: owner, shared with them personally (viewer: use/copy · editor: also change), or only via "everyone" */
+  role: 'owner' | 'editor' | 'viewer' | 'public';
+  /** owner or editor */
+  canEdit: boolean;
+  owner: UserRef;
+  /** people it's shared with and their roles (active users); others than the owner see only their own entry */
+  members: { user: UserRef; role: 'viewer' | 'editor' }[];
+  creationDate: string;
+  updateDate: string;
+}
+
 export interface ApiUser extends UserRef {
   pinnedLabels: string[];
   favoriteLabels: string[];
@@ -118,14 +143,22 @@ export interface ApiSummaryTemplate {
   folders: string[];
 }
 
-/** A sumaroon's running summary: what the sumaroon inherits (labels, permissions) and its date range. */
-export interface ApiSummaryParent {
+/**
+ * A sumaroon (תמציתונית): one dated entry of a running summary. It has no permissions, labels or type of its own:
+ * whoever can see the running summary sees it, and the running summary's editors write it.
+ */
+export interface ApiSumaroon {
   _id: string;
-  title: string;
-  rangeStart: string;
-  rangeEnd: string;
-  labels: { name: string }[];
-  permissions: ApiPermission[];
+  runningSummaryId: string;
+  /** yyyy-MM-dd, inside the running summary's range */
+  date: string;
+  /** '' = none */
+  link: string;
+  /** Sanitized Quill HTML */
+  content: string;
+  user: UserRef;
+  creationDate: string;
+  modifyDate: string;
 }
 
 export interface ApiSummary {
@@ -156,18 +189,16 @@ export interface ApiSummary {
   /** The caller is an editor (drives which rows bulk edit actions apply to; the server re-checks on every write). */
   canEdit: boolean;
   timelineTitle?: string;
-  kind: 'summary' | 'running' | 'sumaroon';
-  /** sumaroon only */
-  parentId?: string;
-  parent?: ApiSummaryParent;
-  link?: string;
+  kind: 'summary' | 'running';
   /** running only: yyyy-MM-dd */
   rangeStart?: string;
   rangeEnd?: string;
-  /** running only: published sumaroons the viewer can see */
+  /** running only: how many sumaroons it has */
   sumaroonCount?: number;
-  /** running only: the first few of those sumaroons by event date (card preview) */
-  sumaroonPreview?: { _id: string; title: string }[];
+  /** running only: its first few sumaroons by date (card preview); `text` is the start of the content as plain text */
+  sumaroonPreview?: { _id: string; date: string; text: string }[];
+  /** running only, and only in exports (Pouch): all of its sumaroons by date */
+  sumaroons?: ApiSumaroon[];
 }
 
 /**
@@ -182,12 +213,26 @@ export interface ApiAccessStats {
 }
 
 /** Why a bulk action left a summary out. Hidden and nonexistent ids are both `not-found` (A7: non-disclosing). */
-export type BulkSkipReason = 'not-found' | 'not-editor' | 'sumaroon' | 'too-many-labels' | 'draft';
+export type BulkSkipReason = 'not-found' | 'not-editor' | 'too-many-labels' | 'draft';
 
 /** Bulk actions apply to every eligible summary and report the rest instead of failing the whole batch. */
 export interface ApiBulkResult {
   applied: string[];
   skipped: { id: string; reason: BulkSkipReason }[];
+}
+
+/** A summary in the caller's trash (GET /summary/trash). */
+export interface ApiTrashItem {
+  _id: string;
+  title: string;
+  kind: string;
+  isDraft: boolean;
+  contentType: { _id: string; name: string; displayName: string; icon?: string; color?: string };
+  author: UserRef;
+  deletedAt: string;
+  deletedBy: UserRef | null;
+  /** When it is deleted for good. */
+  purgeAt: string;
 }
 
 export interface SummaryLengths {
@@ -204,12 +249,15 @@ export interface ApiNotification {
   creationDate: string;
   isViewed: boolean;
   createdBy?: Pick<UserRef, '_id' | 'username' | 'fullName'>;
+  /** The query whose alert it came from (opening it highlights by that search). */
+  queryId?: string;
 }
 
 /** A notifications-page feed entry: the notification, the query whose alert raised it (if any), and its summary. */
 export interface ApiNotificationFeedItem extends ApiNotification {
   kind: 'alert' | 'comment' | 'mention' | 'tag' | 'follow';
-  query?: { _id: string; name: string };
+  /** The alert it came from (also when it rode on a tag or follow notification), and its search in words. */
+  query?: { _id: string; name: string; why: string[] };
   summary: ApiSummary;
 }
 

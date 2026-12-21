@@ -14,7 +14,7 @@
   <input
     #draftInput
     class="draft"
-    [class.capsule]="draft().startsWith('#')"
+    [class.capsule]="capsules() && draft().startsWith('#')"
     [value]="draft()"
     [placeholder]="value().length ? '' : placeholder()"
     [disabled]="disabled()"

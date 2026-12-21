@@ -1,26 +1,23 @@
-import { BulkSkipReason, IBulkResult, ISummary, SummaryKind } from '../../shared/models';
+import { BulkSkipReason, IBulkResult, ISummary } from '../../shared/models';
 
 /** Which selected summaries a bulk edit applies to, and how many it leaves out (and why). */
 export interface BulkScope {
   ids: string[];
   total: number;
   notEditable: number;
-  sumaroons: number;
   drafts: number;
 }
 
 /**
  * Bulk edits apply only to summaries the user may edit, unless `editOnly: false` (adding to a folder only adds a pointer,
- * so anyone who sees a summary may); `sumaroons: false` also leaves out sumaroons (they live only inside their running
- * summary), `drafts: false` leaves out drafts (they can't sit in a folder).
+ * so anyone who sees a summary may); `drafts: false` leaves out drafts (they can't sit in a folder).
  * A row never listed (summary unknown) is included — the server re-checks every id.
  */
-export function bulkScope(rows: { id: string; summary?: ISummary }[], opts: { editOnly?: boolean; sumaroons?: boolean; drafts?: boolean } = {}): BulkScope {
-  const { editOnly = true, sumaroons = true, drafts = true } = opts;
-  const scope: BulkScope = { ids: [], total: rows.length, notEditable: 0, sumaroons: 0, drafts: 0 };
+export function bulkScope(rows: { id: string; summary?: ISummary }[], opts: { editOnly?: boolean; drafts?: boolean } = {}): BulkScope {
+  const { editOnly = true, drafts = true } = opts;
+  const scope: BulkScope = { ids: [], total: rows.length, notEditable: 0, drafts: 0 };
   for (const { id, summary } of rows) {
     if (editOnly && summary?.canEdit === false) scope.notEditable++;
-    else if (!sumaroons && summary?.kind === SummaryKind.Sumaroon) scope.sumaroons++;
     else if (!drafts && summary?.isDraft) scope.drafts++;
     else scope.ids.push(id);
   }
@@ -32,7 +29,6 @@ export function scopeNote(s: BulkScope): string {
   if (s.ids.length === s.total) return '';
   const why = [
     s.notEditable ? `${s.notEditable} ללא הרשאת עריכה` : '',
-    s.sumaroons ? `${s.sumaroons} תמציתוניות (שייכות לתמצית הרצף שלהן)` : '',
     s.drafts ? `${s.drafts} טיוטות` : '',
   ];
   return [`יחול על ${s.ids.length} מתוך ${s.total}`, ...why.filter(Boolean)].join(' · ');
@@ -41,7 +37,6 @@ export function scopeNote(s: BulkScope): string {
 const REASON: Record<BulkSkipReason, string> = {
   'not-found': 'לא נמצאו',
   'not-editor': 'ללא הרשאת עריכה',
-  sumaroon: 'תמציתוניות',
   'too-many-labels': 'הגיעו למגבלת התגיות',
   draft: 'טיוטות',
 };

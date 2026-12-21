@@ -89,7 +89,7 @@ export class LegacyRepository {
       .select({ folderId: folderSummaries.folderId, n: sql<number>`count(*)::int` })
       .from(folderSummaries)
       .innerJoin(summaries, eq(summaries.id, folderSummaries.summaryId))
-      .where(and(inArray(folderSummaries.folderId, ids), eq(summaries.isDraft, false)))
+      .where(and(inArray(folderSummaries.folderId, ids), eq(summaries.isDraft, false), isNull(summaries.deletedAt)))
       .groupBy(folderSummaries.folderId);
     for (const r of rows) counts.set(r.folderId, r.n);
     return counts;
@@ -142,12 +142,12 @@ export class LegacyRepository {
       .select({ n: sql<number>`count(*)::int` })
       .from(folderSummaries)
       .innerJoin(summaries, eq(summaries.id, folderSummaries.summaryId))
-      .where(and(eq(folderSummaries.folderId, rootId), eq(summaries.createdBy, userId), eq(summaries.isDraft, false)));
+      .where(and(eq(folderSummaries.folderId, rootId), eq(summaries.createdBy, userId), eq(summaries.isDraft, false), isNull(summaries.deletedAt)));
     const [released] = await this.db
       .select({ n: sql<number>`count(*)::int` })
       .from(legacyReleases)
       .innerJoin(summaries, eq(summaries.id, legacyReleases.summaryId))
-      .where(and(eq(legacyReleases.folderId, rootId), eq(summaries.createdBy, userId), eq(summaries.isDraft, false)));
+      .where(and(eq(legacyReleases.folderId, rootId), eq(summaries.createdBy, userId), eq(summaries.isDraft, false), isNull(summaries.deletedAt)));
     return { left: left.n, released: released.n };
   }
 
@@ -157,7 +157,7 @@ export class LegacyRepository {
       .select({ n: sql<number>`count(*)::int` })
       .from(folderSummaries)
       .innerJoin(summaries, eq(summaries.id, folderSummaries.summaryId))
-      .where(and(eq(folderSummaries.folderId, folderId), eq(summaries.createdBy, userId), eq(summaries.isDraft, false)));
+      .where(and(eq(folderSummaries.folderId, folderId), eq(summaries.createdBy, userId), eq(summaries.isDraft, false), isNull(summaries.deletedAt)));
     return row.n;
   }
 
@@ -184,7 +184,7 @@ export class LegacyRepository {
       .select({ folderId: legacyReleases.folderId, summaryId: summaries.id, name: summaries.title, kind: summaries.kind })
       .from(legacyReleases)
       .innerJoin(summaries, eq(summaries.id, legacyReleases.summaryId))
-      .where(and(inArray(legacyReleases.folderId, folderIds), eq(summaries.createdBy, userId), eq(summaries.isDraft, false)))
+      .where(and(inArray(legacyReleases.folderId, folderIds), eq(summaries.createdBy, userId), eq(summaries.isDraft, false), isNull(summaries.deletedAt)))
       .orderBy(summaries.title);
   }
 

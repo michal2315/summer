@@ -2,16 +2,14 @@ import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRend
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
-import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
+import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
-import { NzPopoverModule } from 'ng-zorro-antd/popover';
+import { NzModalService } from 'ng-zorro-antd/modal';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSwitchModule } from 'ng-zorro-antd/switch';
-import { NzTagModule } from 'ng-zorro-antd/tag';
 import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
 import { Observable } from 'rxjs';
 import { StorageService } from '../../../core/storage/storage.service';
@@ -50,15 +48,12 @@ const TABS: { key: PanelTab; label: string; icon: string }[] = [
     FormsModule,
     RouterLink,
     NzButtonModule,
-    NzCheckboxModule,
+    NzDropDownModule,
     NzEmptyModule,
     NzIconModule,
     NzInputModule,
-    NzPopconfirmModule,
-    NzPopoverModule,
     NzSelectModule,
     NzSwitchModule,
-    NzTagModule,
     NzToolTipModule,
     InViewDirective,
     NotificationBellComponent,
@@ -77,6 +72,7 @@ export class NotificationsSettingsComponent {
   readonly service = inject(NotificationsSettingsService);
   readonly queries = inject(QueryService);
   private readonly message = inject(NzMessageService);
+  private readonly modal = inject(NzModalService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly injector = inject(Injector);
@@ -185,6 +181,17 @@ export class NotificationsSettingsComponent {
   /** Mail settings of an alert on someone else's query (their search can't be edited here). */
   setChannel(q: IQuery, key: 'isMail' | 'isDigest', on: boolean) {
     this.track(q, this.queries.setAlert(q._id, { [key]: on }), () => {});
+  }
+
+  confirmCancel(q: IQuery) {
+    this.modal.confirm({
+      nzTitle: 'לבטל את ההתראה?',
+      nzContent: q.isMine ? `החיפוש "${q.name}" יישאר בחיפושים השמורים.` : `החיפוש המשותף "${q.name}" יישאר בחיפושים המשותפים.`,
+      nzOkText: 'ביטול ההתראה',
+      nzOkDanger: true,
+      nzCancelText: 'חזרה',
+      nzOnOk: () => this.cancel(q),
+    });
   }
 
   /** Stop alerting; the saved search stays. */

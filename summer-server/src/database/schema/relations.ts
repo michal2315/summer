@@ -9,6 +9,7 @@ import {
   summaryLabels,
   summaryPermissions,
   summarySeen,
+  sumaroons,
   summaryTaggedPermissions,
   summaryTaggedUsers,
 } from './summaries';
@@ -30,6 +31,7 @@ export const summariesRelations = relations(summaries, ({ one, many }) => ({
   files: many(summaryFiles),
   comments: many(comments),
   folders: many(folderSummaries),
+  sumaroons: many(sumaroons),
 }));
 
 export const summaryPermissionsRelations = relations(summaryPermissions, ({ one }) => ({
@@ -88,4 +90,9 @@ export const folderEditorsRelations = relations(folderEditors, ({ one }) => ({
 export const folderSummariesRelations = relations(folderSummaries, ({ one }) => ({
   summary: one(summaries, { fields: [folderSummaries.summaryId], references: [summaries.id] }),
   folder: one(folders, { fields: [folderSummaries.folderId], references: [folders.id] }),
+}));
+
+export const sumaroonsRelations = relations(sumaroons, ({ one }) => ({
+  runningSummary: one(summaries, { fields: [sumaroons.runningSummaryId], references: [summaries.id] }),
+  author: one(users, { fields: [sumaroons.createdBy], references: [users.id] }),
 }));

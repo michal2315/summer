@@ -1,8 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalService } from 'ng-zorro-antd/modal';
+import { map } from 'rxjs';
 import { UserService } from '../../core/auth/user.service';
 import { ISummary } from '../../shared/models';
+import { DeleteConfirmService } from '../../shared/services/delete-confirm.service';
 import { SummaryService } from '../../shared/services/summary.service';
 import { TimelineData, TimelineModalComponent } from './timeline/timeline-modal/timeline-modal.component';
 
@@ -13,6 +15,7 @@ export class SummaryActionsService {
   private readonly users = inject(UserService);
   private readonly modal = inject(NzModalService);
   private readonly message = inject(NzMessageService);
+  private readonly deleteConfirm = inject(DeleteConfirmService);
 
   setColor(s: ISummary, color: string) {
     this.summaries.setColor(s, color).subscribe();
@@ -39,28 +42,15 @@ export class SummaryActionsService {
     this.summaries.toDraft(s).subscribe(() => this.message.success('התמצית הועברה לטיוטות'));
   }
 
-  /** Opens the confirm dialog immediately; resolves true once deleted, false if cancelled. */
-  confirmDelete(s: ISummary): Promise<boolean> {
-    return new Promise<boolean>((done) => {
-      this.modal.confirm({
-        nzTitle: 'למחוק את התמצית?',
-        nzContent: `"${s.title}" יימחק לצמיתות.`,
-        nzOkText: 'מחיקה',
-        nzOkDanger: true,
-        nzCancelText: 'ביטול',
-        nzOnOk: () =>
-          new Promise<void>((resolve, reject) =>
-            this.summaries.delete(s._id).subscribe({
-              next: () => {
-                this.message.success('התמצית נמחקה');
-                done(true);
-                resolve();
-              },
-              error: reject,
-            }),
-          ),
-        nzOnCancel: () => done(false),
-      });
+  /** Asks first (unless the user said not to, this session); resolves true once deleted, false if cancelled. */
+  async confirmDelete(s: ISummary): Promise<boolean> {
+    const deleted = await this.deleteConfirm.confirm({
+      title: 'למחוק את התמצית?',
+      content: `התמצית "${s.title}" תעבור ל"נמחקו" בפרופיל שלך, ואפשר יהיה לשחזר אותה במשך 30 יום.`,
+      run: () => this.summaries.delete(s._id).pipe(map(() => true)),
     });
+    if (!deleted) return false;
+    this.message.success('התמצית נמחקה. אפשר לשחזר אותה מ"נמחקו" בפרופיל במשך 30 יום');
+    return true;
   }
 }

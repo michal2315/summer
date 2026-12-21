@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, Subject, map, tap } from 'rxjs';
-import { IAccessStats, IBulkResult, ISummariesLength, ISummariesResponse, ISummary, ISummarySearch, SummaryPayload } from '../models';
+import { IAccessStats, IBulkResult, ISummariesLength, ISummariesResponse, ISummary, ISummarySearch, ITrashItem, SummaryPayload } from '../models';
 import { StorageService } from '../../core/storage/storage.service';
 import { DOCX_MIME, XLSX_MIME, saveFile } from '../utils/save-file';
 import { toHttpParams } from './http-params';
@@ -19,6 +19,8 @@ export class SummaryService {
   /** Emits after any mutation so open lists/panels patch in place instead of refetching. */
   readonly changed$ = new Subject<ISummary>();
   readonly removed$ = new Subject<string>();
+  /** Back from the trash: lists showing where it belongs reload. */
+  readonly restored$ = new Subject<ISummary>();
   /** These summaries changed on the server in a way callers can't patch locally (bulk edits): refetch them if shown. */
   readonly stale$ = new Subject<string[]>();
 
@@ -77,8 +79,23 @@ export class SummaryService {
     return this.http.put<ISummary>(BASE, this.formData(payload, files)).pipe(tap((s) => this.changed$.next(s)));
   }
 
+  /** Into the trash (restorable for 30 days). */
   delete(id: string): Observable<unknown> {
     return this.http.delete(BASE, { body: { id } }).pipe(tap(() => this.removed$.next(id)));
+  }
+
+  /** Summaries the user wrote or could edit, deleted in the last 30 days. */
+  trash(): Observable<ITrashItem[]> {
+    return this.http.get<ITrashItem[]>(`${BASE}/trash`);
+  }
+
+  /** A deleted summary, read-only (with all its sumaroons). */
+  trashed(id: string): Observable<ISummary> {
+    return this.http.get<ISummary>(`${BASE}/trash/${id}`);
+  }
+
+  restore(id: string): Observable<ISummary> {
+    return this.http.put<ISummary>(`${BASE}/restore`, { id }).pipe(tap((s) => this.restored$.next(s)));
   }
 
   setColor(summary: ISummary, color: string): Observable<unknown> {

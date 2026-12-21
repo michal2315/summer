@@ -1,7 +1,28 @@
 @use 'tokens' as *;
 
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 16px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  .search {
+    max-width: 320px;
+  }
+  .count {
+    font-size: 12px;
+    color: $dark-gray;
+  }
+  .spacer {
+    flex: 1;
+  }
 }
 
 // Columns: when | rail | what. One line runs down the rail; each sumaroon hangs a dot on it.
@@ -55,10 +76,6 @@ $rail: 24px;
     font-weight: 600;
     color: $dark-gray;
   }
-  .time {
-    font-size: 11px;
-    color: $gray;
-  }
 }
 
 .rail {
@@ -84,16 +101,14 @@ $rail: 24px;
   align-items: flex-start;
   gap: 6px;
   padding: 2px 0;
-  label[nz-checkbox] {
-    padding-top: 8px;
+  app-sumaroon-editor {
+    flex: 1;
+    min-width: 0;
   }
 }
 
-// A quiet row: no box until hovered or open.
+// A quiet row: the sumaroon itself, its edit/delete icons showing on hover.
 .content {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
   flex: 1;
   min-width: 0;
   display: flex;
@@ -104,10 +119,12 @@ $rail: 24px;
   transition: background $transition;
   &:hover {
     background: $surface-subtle;
+    .on-hover {
+      visibility: visible;
+    }
   }
-  &:focus-visible {
-    outline: 2px solid $dark-blue;
-    outline-offset: -2px;
+  &:focus-within .on-hover {
+    visibility: visible;
   }
 }
 
@@ -120,93 +137,56 @@ $rail: 24px;
   color: $gray;
 }
 
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+// Quill's read-only content, without the editor's own padding and border.
 .text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.title {
-  font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.preview {
+  border: none;
   font-size: 13px;
-  color: $dark-gray;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-// Small sumaroon: the same quiet timeline row, holding only the event — its text, then link/edit icons.
-.content.lite {
-  cursor: default;
-  align-items: baseline;
-  .number {
-    padding-top: 0;
-  }
-  &:hover .lite-edit {
-    visibility: visible;
+  ::ng-deep .ql-editor {
+    padding: 0;
+    line-height: 1.45;
   }
 }
 
-.lite-text {
-  flex: 1;
-  min-width: 0;
-  font-size: 13px;
-  line-height: 1.45;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+.by {
+  font-size: 11px;
+  color: $gray;
 }
 
-.lite-icon {
+.icon {
+  all: unset;
   flex: none;
-  font-size: 12px;
+  cursor: pointer;
+  padding-top: 2px;
+  font-size: 13px;
   color: $gray;
   &:hover {
     color: $dark-blue;
   }
+  &.danger:hover {
+    color: $error-color;
+  }
+  &:focus-visible {
+    outline: 2px solid $dark-blue;
+  }
 }
 
-.lite-edit {
+.on-hover {
   visibility: hidden;
-}
-
-.unread {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin-top: 6px;
-  border-radius: 50%;
-  background: $primary-pink;
 }
 
 .step:hover .dot {
   transform: scale(1.25);
 }
 
-.step.open {
-  .dot {
-    background: var(--dot, #{$dark-blue});
-    border-color: var(--dot, #{$dark-blue});
-    transform: scale(1.25);
-  }
-  .content {
-    background: $surface-subtle;
-    box-shadow: inset 0 0 0 1px $border-strong;
-  }
-}
-
-.step.selected .content {
-  background: rgba($dark-blue, 0.06);
+.step.open .dot {
+  background: $dark-blue;
+  border-color: $dark-blue;
+  transform: scale(1.25);
 }
 
 .loader {
@@ -214,9 +194,6 @@ $rail: 24px;
 }
 .empty {
   margin: 32px 0;
-}
-.sentinel {
-  height: 1px;
 }
 
 @media (max-width: $bp-mobile) {
@@ -228,66 +205,5 @@ $rail: 24px;
   }
   .month {
     padding-inline-start: 64px + 20px + 4px;
-  }
-}
-
-// The hover card renders in an overlay outside this component.
-::ng-deep .sumaroon-details-popover {
-  max-width: 320px;
-  .sumaroon-details {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 12px;
-    color: $dark-blue;
-  }
-  .d-who {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 700;
-    font-size: 13px;
-  }
-  .d-muted {
-    color: $gray;
-    font-weight: 400;
-  }
-  .d-strong {
-    font-weight: 600;
-  }
-  .d-link {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    color: $accent;
-  }
-  .d-url {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .d-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  .d-chip {
-    font-size: 11px;
-    background: $surface-subtle;
-    border: 1px solid $border-color;
-    border-radius: 999px;
-    padding: 0 8px;
-  }
-  .d-stats {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: $dark-gray;
-  }
-  .d-draft {
-    font-size: 11px;
-    font-weight: 700;
-    color: $pink-strong;
   }
 }

@@ -8,9 +8,8 @@ export const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'use HH:mm');
 
 // ---------------------------------------------------------------- output shapes (tools' outputSchema / structuredContent)
 
-const kind = z.enum(['summary', 'running', 'sumaroon']);
+const kind = z.enum(['summary', 'running']);
 const ref = z.object({ id: z.string(), name: z.string() });
-const titled = z.object({ id: z.string(), title: z.string() });
 const range = z.object({ from: z.string().optional(), to: z.string().optional() });
 
 /** A search hit: enough to pick which ones to open. */
@@ -25,7 +24,6 @@ export const summaryBrief = z.object({
   department: z.string().optional(),
   contentType: z.string().optional(),
   labels: z.array(z.string()),
-  runningSummary: titled.optional(),
   range: range.optional(),
   sumaroonCount: z.number().optional(),
   snippet: z.string(),
@@ -54,14 +52,25 @@ export const summaryFull = z.object({
   taggedPermissions: z.array(ref),
   folders: z.array(ref),
   files: z.array(z.string()),
-  link: z.string().optional(),
-  runningSummary: titled.extend({ range }).optional(),
   range: range.optional(),
   sumaroonCount: z.number().optional(),
   canEdit: z.boolean(),
   comments: z.array(z.object({ id: z.string(), author: z.string().optional(), date: z.string(), content: z.string() })),
 });
 export type SummaryFull = z.infer<typeof summaryFull>;
+
+/** An entry of a running summary, its content as plain text. */
+export const sumaroon = z.object({
+  id: z.string(),
+  runningSummaryId: z.string(),
+  date: z.string().describe('yyyy-MM-dd'),
+  link: z.string().optional(),
+  content: z.string(),
+  author: ref,
+  created: z.string(),
+  modified: z.string(),
+});
+export type Sumaroon = z.infer<typeof sumaroon>;
 
 /** One page of search results. */
 export const searchPage = {

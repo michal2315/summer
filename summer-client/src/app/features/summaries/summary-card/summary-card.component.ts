@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
 import { NzIconModule } from 'ng-zorro-antd/icon';
@@ -19,7 +19,6 @@ import { FolderInfoComponent } from '../folder-info/folder-info.component';
 import { MatchSnippetsComponent } from '../match-snippets/match-snippets.component';
 import { DeferredClick } from '../deferred-click';
 import { SummaryActionsService } from '../summary-actions.service';
-import { SummaryListStore } from '../summary-list.store';
 
 const VISIBLE_LABELS = 4;
 /** Controls inside the card that do their own thing instead of opening it. */
@@ -59,10 +58,8 @@ const INTERACTIVE = 'a, button, label, input, nz-tag, app-color-picker, [nz-drop
 export class SummaryCardComponent {
   private readonly users = inject(UserService);
   private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
   readonly actions = inject(SummaryActionsService);
   readonly hierarchyParams = hierarchyParams;
-  private readonly store = inject(SummaryListStore, { optional: true });
 
   readonly summary = input.required<ISummary>();
   readonly search = input<ISummarySearch | null>(null);
@@ -77,11 +74,6 @@ export class SummaryCardComponent {
 
   readonly T = SearchType;
   readonly K = SummaryKind;
-  /** Hidden when the list is this sumaroon's own running summary (the page header already says so). */
-  readonly showParent = computed(() => {
-    const s = this.summary();
-    return !!s.parent && this.store?.currentQuery()?.search.parentId !== s.parentId;
-  });
   readonly glow = colorGlow;
   readonly isMine = computed(() => this.summary().user?._id === this.users.userId());
   /** Someone else's summary this user hasn't opened yet. */
@@ -92,11 +84,8 @@ export class SummaryCardComponent {
   readonly visibleFolders = computed(() => this.summary().folders.slice(0, 1));
   readonly hiddenFolders = computed(() => this.summary().folders.slice(1));
 
-  /** Can be dragged onto a folder in the tree to add it there (another pointer, so anyone who sees it may): published, not a sumaroon. */
-  readonly placeable = computed(() => {
-    const s = this.summary();
-    return !s.isDraft && s.kind !== SummaryKind.Sumaroon;
-  });
+  /** Can be dragged onto a folder in the tree to add it there (another pointer, so anyone who sees it may): published. */
+  readonly placeable = computed(() => !this.summary().isDraft);
 
   onDragStart(e: DragEvent) {
     const s = this.summary();
@@ -104,12 +93,6 @@ export class SummaryCardComponent {
     e.dataTransfer.setData(SUMMARY_DRAG_TYPE, JSON.stringify({ _id: s._id, title: s.title }));
     e.dataTransfer.setData('text/plain', s.title);
     e.dataTransfer.effectAllowed = 'copy';
-  }
-
-  /** A sumaroon's running summary has its own page. */
-  openParent(id: string) {
-    if (this.store?.runningInPlace()) this.router.navigate([], { relativeTo: this.route, queryParams: { runningId: id, summaryId: null }, queryParamsHandling: 'merge' });
-    else this.router.navigate(['/running', id]);
   }
 
   /**

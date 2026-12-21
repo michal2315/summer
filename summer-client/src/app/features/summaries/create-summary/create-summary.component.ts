@@ -35,20 +35,19 @@ import {
   IFolder,
   IFolderRef,
   ISummary,
-  ISummaryParent,
   ISummaryTemplate,
   IUserGroup,
   SUMMARY_KIND_LABEL,
-  SearchType,
   SummaryKind,
+  SumaroonPayload,
   SummaryPayload,
   UserRef,
 } from '../../../shared/models';
-import { PreferencesService } from '../../../core/preferences/preferences.service';
 import { DateFormatPipe, PlainTextPipe, RelativeTimePipe } from '../../../shared/pipes/pipes';
 import { ContentTypeService } from '../../../shared/services/content-type.service';
 import { LabelService } from '../../../shared/services/label.service';
 import { PermissionService } from '../../../shared/services/permission.service';
+import { SumaroonService } from '../../../shared/services/sumaroon.service';
 import { SummaryService } from '../../../shared/services/summary.service';
 import { SummaryTemplateService } from '../../../shared/services/summary-template.service';
 import { UserGroupService } from '../../../shared/services/user-group.service';
@@ -69,7 +68,6 @@ const DAY = 'yyyy-MM-dd';
 const SAVED_TEXT: Record<SummaryKind, [string, string]> = {
   [SummaryKind.Summary]: ['התמצית פורסמה', 'התמצית עודכנה'],
   [SummaryKind.Running]: ['תמצית הרצף פורסמה', 'תמצית הרצף עודכנה'],
-  [SummaryKind.Sumaroon]: ['התמציתונית פורסמה', 'התמציתונית עודכנה'],
 };
 
 /** Field types in the "שדות נוספים" picker. */
@@ -91,18 +89,12 @@ interface LocalDraft {
 }
 type FormValue = ReturnType<CreateSummaryComponent['form']['getRawValue']>;
 
-/** The running summary a sumaroon is written into, plus the content type it imposes. */
-type ParentInfo = ISummaryParent & { contentTypeId: string };
 /** The sharing-section values a template fills in. */
 type SharingValues = Pick<FormValue, 'permissions' | 'taggedUsers' | 'taggedPermissions' | 'labels' | 'folders'>;
-/** A sumaroon written together with its new running summary. The title is the full style's only (the small one makes it). */
-type SumaroonRow = FormGroup<{ title: FormControl<string>; eventDate: FormControl<Date | null>; link: FormControl<string>; content: FormControl<string> }>;
+/** A sumaroon written together with its new running summary: a date, a link and content. */
+type SumaroonRow = FormGroup<{ eventDate: FormControl<Date | null>; link: FormControl<string>; content: FormControl<string> }>;
 const LINK_PATTERN = /^(https?:\/\/\S+)?$/i;
-/** A small sumaroon has no title of its own; the server needs one, so it is the start of its content. */
-const LITE_TITLE_LENGTH = 80;
 const plainText = new PlainTextPipe();
-const liteTitle = (contentHtml: string, date: Date | null): string =>
-  plainText.transform(contentHtml, LITE_TITLE_LENGTH) || (date ? `תמציתונית ${format(date, 'dd/MM/yyyy')}` : 'תמציתונית');
 const LABELS_PAGE = 20;
 /** Users suggested in the tag field before anything is typed. */
 const USER_SUGGESTIONS = 15;
@@ -148,6 +140,7 @@ export class CreateSummaryComponent implements HasPendingChanges {
   readonly users = inject(UserService);
   private readonly userGroups = inject(UserGroupService);
   private readonly summaries = inject(SummaryService);
+  private readonly sumaroonService = inject(SumaroonService);
   private readonly router = inject(Router);
   private readonly message = inject(NzMessageService);
   private readonly destroyRef = inject(DestroyRef);
@@ -155,12 +148,9 @@ export class CreateSummaryComponent implements HasPendingChanges {
   private readonly storage = inject(StorageService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly templates = inject(SummaryTemplateService);
-  private readonly prefs = inject(PreferencesService);
 
   /** Set by the edit route's resolver (withComponentInputBinding). */
   readonly summary = input<ISummary | undefined>(undefined);
-  /** /summaries/new?parentId=… — start a sumaroon inside that running summary. */
-  readonly parentId = input<string | undefined>(undefined);
   readonly isEdit = computed(() => !!this.summary());
   /** Opened as a modal (e.g. from the timeline): publishing closes it with the saved summary instead of navigating. */
   private readonly modalRef = inject<NzModalRef<CreateSummaryComponent, ISummary>>(NzModalRef, { optional: true });
@@ -168,7 +158,7 @@ export class CreateSummaryComponent implements HasPendingChanges {
 
   readonly K = SummaryKind;
   readonly kindLabel = SUMMARY_KIND_LABEL;
-  readonly kinds = [SummaryKind.Summary, SummaryKind.Running, SummaryKind.Sumaroon];
+  readonly kinds = [SummaryKind.Summary, SummaryKind.Running];
 
   readonly FT = FieldsType;
   readonly fieldTypeLabel = FIELD_TYPE_LABEL;
@@ -178,14 +168,10 @@ export class CreateSummaryComponent implements HasPendingChanges {
 
   readonly form = this.fb.group({
     kind: [SummaryKind.Summary],
-    /** hierarchy folders of the published summary (never a sumaroon's); it is the same summary in each */
+    /** hierarchy folders of the published summary; it is the same summary in each */
     folders: [[] as string[]],
-    /** sumaroon: its running summary */
-    parent: [null as string | null],
     /** running: [from, to] */
     range: [[] as Date[]],
-    /** sumaroon: source link */
-    link: ['', Validators.pattern(LINK_PATTERN)],
     contentType: ['', Validators.required],
     permissions: [[] as string[], Validators.required],
     title: ['', [Validators.required, Validators.maxLength(200)]],
@@ -234,7 +220,7 @@ export class CreateSummaryComponent implements HasPendingChanges {
   private pendingTypeValues: Record<string, FieldValue> = {};
   readonly duplicates = signal<DuplicateHit[]>([]);
 
-  // ---- hierarchy folders (sumaroons live inside their running summary) ----
+  // ---- hierarchy folders ----
   private readonly folderService = inject(FolderService);
   /** Every folder the user can see, and the ones they manage (only managers may add a summary to one or take it out). */
   private readonly allFolders = signal<IFolder[]>([]);
@@ -290,7 +276,7 @@ export class CreateSummaryComponent implements HasPendingChanges {
   readonly folderTag = (node: NzTreeNode): string => (node.origin['path'] as string | undefined) ?? node.title;
   /** The catch-all "generic" type has to be filed somewhere — when the user manages a folder to file it in. */
   readonly folderRequired = computed(
-    () => this.contentType()?.name === GENERIC && this.kind() !== SummaryKind.Sumaroon && this.managedFolders().length > 0,
+    () => this.contentType()?.name === GENERIC && this.managedFolders().length > 0,
   );
   readonly folderHint = computed(() =>
     this.lockedFolders().length
@@ -300,12 +286,8 @@ export class CreateSummaryComponent implements HasPendingChanges {
         : 'אופציונלי — אפשר לבחור כמה תיקיות; זו אותה תמצית בכל אחת',
   );
 
-  // ---- kind (summary / running / sumaroon) ----
+  // ---- kind (summary / running) ----
   readonly kind = toSignal(this.form.controls.kind.valueChanges.pipe(startWith(this.form.controls.kind.value)), { requireSync: true });
-  /** Small-sumaroon style: a sumaroon has only a date, a link and content; the rest comes from its running summary. */
-  readonly liteSumaroon = computed(() => this.prefs.liteSumaroons() && this.kind() === SummaryKind.Sumaroon);
-  /** Small sumaroons in general (the demo switch), for the inline rows. */
-  readonly liteStyle = this.prefs.liteSumaroons;
   /** A running summary has no content of its own — its sumaroons are the content — so a new one comes with at least one. */
   readonly inlineSumaroons = computed(() => this.kind() === SummaryKind.Running && !this.isEdit());
   private readonly rangeValue = toSignal(this.form.controls.range.valueChanges.pipe(startWith(this.form.controls.range.value)), { requireSync: true });
@@ -316,21 +298,6 @@ export class CreateSummaryComponent implements HasPendingChanges {
     const day = format(d, DAY);
     return day < format(from, DAY) || day > format(to, DAY);
   };
-  readonly parentInfo = signal<ParentInfo | null>(null);
-  readonly parentOptions = signal<{ _id: string; title: string }[]>([]);
-  private readonly parentSearch$ = new Subject<string>();
-  /** A sumaroon takes its running summary's content type; a running summary with sumaroons keeps its own. */
-  readonly contentTypeLocked = computed(
-    () => this.kind() === SummaryKind.Sumaroon || (this.kind() === SummaryKind.Running && !!this.summary()?.sumaroonCount),
-  );
-  /** Sumaroon dates must fall inside the running summary's range. */
-  readonly outsideParentRange = (d: Date): boolean => {
-    const p = this.parentInfo();
-    if (this.kind() !== SummaryKind.Sumaroon || !p) return false;
-    const day = format(d, DAY);
-    return day < p.rangeStart || day > p.rangeEnd;
-  };
-
   // ---- server-driven option lists ----
   readonly labelOptions = signal<string[]>([]);
   readonly labelsLoading = signal(false);
@@ -438,12 +405,10 @@ export class CreateSummaryComponent implements HasPendingChanges {
     const out: string[] = [];
     const check = (invalid: boolean, name: string) => invalid && out.push(name);
     // Same order as the sections on the page.
-    check(c.parent.invalid, 'תמצית רצף');
     check(c.contentType.invalid, 'סוג תוכן');
     for (const d of this.typeFieldDefs()) check(!!this.typeFields.controls[d.field._id]?.invalid, d.field.name);
     check(c.range.invalid, 'טווח תאריכים');
     check(c.eventDate.invalid, 'תאריך האירוע');
-    check(c.link.invalid, 'קישור');
     check(c.title.invalid, 'כותרת');
     check(c.content.invalid, 'תוכן');
     check(c.permissions.invalid, 'הרשאות');
@@ -469,35 +434,31 @@ export class CreateSummaryComponent implements HasPendingChanges {
 
   constructor() {
     // Rebuild the content-type field group, keeping values of fields that exist in both types.
-    // A small sumaroon has no type fields of its own (they're hidden), so none is required.
     effect(() => {
       const defs = this.typeFieldDefs();
-      const lite = this.liteSumaroon();
       untracked(() => {
         const group = this.typeFields;
         const old = group.getRawValue();
         for (const key of Object.keys(group.controls)) group.removeControl(key, { emitEvent: false });
         for (const { field, required } of defs) {
           const value = old[field._id] ?? this.pendingTypeValues[field._id] ?? null;
-          group.addControl(field._id, new FormControl<FieldValue>(value, required && !lite ? Validators.required : null), { emitEvent: false });
+          group.addControl(field._id, new FormControl<FieldValue>(value, required ? Validators.required : null), { emitEvent: false });
         }
         group.updateValueAndValidity();
       });
     });
 
-    // A sumaroon never sits in a folder; "generic" needs one (folderRequired). Folders the user doesn't manage stay (lockedFolders).
+    // "generic" needs a folder (folderRequired). Folders the user doesn't manage stay (lockedFolders).
     effect(() => {
-      const sumaroon = this.kind() === SummaryKind.Sumaroon;
       const required = this.folderRequired();
       untracked(() => {
         const c = this.form.controls.folders;
-        if (sumaroon && c.value.length) c.setValue([]);
         c.setValidators(required ? Validators.required : null);
         c.updateValueAndValidity();
       });
     });
 
-    // Required fields per kind: a sumaroon inherits permissions and labels, so its own are optional.
+    // Required fields per kind.
     effect(() => {
       const kind = this.kind();
       untracked(() => {
@@ -506,37 +467,9 @@ export class CreateSummaryComponent implements HasPendingChanges {
           ctrl.setValidators(required ? Validators.required : null);
           ctrl.updateValueAndValidity({ emitEvent: false });
         };
-        set(c.parent as FormControl<unknown>, kind === SummaryKind.Sumaroon);
-        set(c.eventDate as FormControl<unknown>, kind === SummaryKind.Sumaroon);
         set(c.range as FormControl<unknown>, kind === SummaryKind.Running);
-        set(c.permissions as FormControl<unknown>, kind !== SummaryKind.Sumaroon);
-        set(c.labels as FormControl<unknown>, kind !== SummaryKind.Sumaroon);
         // A running summary's content is its sumaroons.
         set(c.content as FormControl<unknown>, kind !== SummaryKind.Running);
-        if (kind !== SummaryKind.Sumaroon) this.parentInfo.set(null);
-      });
-    });
-
-    // A small sumaroon's title is made from its content on submit, so the field is off.
-    effect(() => {
-      const lite = this.liteSumaroon();
-      untracked(() => {
-        const t = this.form.controls.title;
-        if (lite && t.enabled) t.disable({ emitEvent: false });
-        else if (!lite && t.disabled) t.enable({ emitEvent: false });
-        this.form.updateValueAndValidity({ emitEvent: false });
-      });
-    });
-
-    // Inline sumaroon titles: required in the full style; the small style makes them from the content.
-    effect(() => {
-      const lite = this.liteStyle();
-      untracked(() => {
-        for (const row of this.form.controls.sumaroons.controls) {
-          row.controls.title.setValidators(lite ? null : [Validators.required, Validators.maxLength(200)]);
-          row.controls.title.updateValueAndValidity({ emitEvent: false });
-        }
-        this.form.updateValueAndValidity({ emitEvent: false });
       });
     });
 
@@ -561,35 +494,6 @@ export class CreateSummaryComponent implements HasPendingChanges {
         if (!d || this.outsideOwnRange(d)) row.controls.eventDate.setValue(from);
       }
     });
-
-    // Opened from a running summary ("add sumaroon"): start inside it.
-    effect(() => {
-      const id = this.parentId();
-      if (id && !this.summary())
-        untracked(() => this.form.patchValue({ kind: SummaryKind.Sumaroon, parent: id }));
-    });
-
-    // Picking (or populating) the running summary pulls in what the sumaroon inherits.
-    this.form.controls.parent.valueChanges.pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe((id) => {
-      if (id) this.loadParent(id);
-      else this.parentInfo.set(null);
-    });
-
-    this.parentSearch$
-      .pipe(
-        debounceTime(250),
-        distinctUntilChanged(),
-        switchMap((text) =>
-          this.summaries.search(this.users.userId()!, { text: text || undefined, searchTypes: [SearchType.Title], kinds: [SummaryKind.Running], limit: 20 }),
-        ),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe((res) => {
-        const current = this.parentInfo();
-        const list = res.summaries.map((s) => ({ _id: s._id, title: s.title }));
-        this.parentOptions.set(mergeById(current ? [{ _id: current._id, title: current.title }] : [], list));
-      });
-    this.parentSearch$.next('');
 
     // Folders the user may place a summary in (and the paths of the others, for a folder they don't manage).
     this.folderService
@@ -688,7 +592,8 @@ export class CreateSummaryComponent implements HasPendingChanges {
     const { typeFields, extraFields, sumaroons, kind, contentType, ...rest } = reviveDates(d.value);
     // Same order as fill(): kind and type first, so the type-field group is rebuilt with the saved values.
     this.pendingTypeValues = typeFields;
-    this.form.controls.kind.setValue(kind);
+    // A draft saved by an older version may be a sumaroon, which is no longer a kind of summary.
+    this.form.controls.kind.setValue(this.kinds.includes(kind) ? kind : SummaryKind.Summary);
     this.form.controls.contentType.setValue(contentType);
     this.form.controls.typeFields.patchValue(typeFields);
     this.form.patchValue(rest);
@@ -739,10 +644,6 @@ export class CreateSummaryComponent implements HasPendingChanges {
     // The type-field group is rebuilt by an effect after contentType changes; it picks values up from here.
     this.pendingTypeValues = typeFields;
     this.form.controls.kind.setValue(s.kind ?? SummaryKind.Summary);
-    if (s.parent) {
-      this.parentInfo.set({ ...s.parent, contentTypeId: s.contentType._id });
-      this.parentOptions.update((o) => mergeById([{ _id: s.parent!._id, title: s.parent!.title }], o));
-    }
     this.form.controls.contentType.setValue(s.contentType._id);
     this.form.controls.typeFields.patchValue(typeFields);
     this.form.patchValue({
@@ -757,9 +658,7 @@ export class CreateSummaryComponent implements HasPendingChanges {
       eventDate: s.eventDate ? new Date(s.eventDate) : null,
       eventSecTime: s.eventSecTime ? new Date(s.eventSecTime) : null,
       department: s.department,
-      parent: s.parentId ?? null,
       range: s.rangeStart && s.rangeEnd ? [parseISO(s.rangeStart), parseISO(s.rangeEnd)] : [],
-      link: s.link ?? '',
     });
     this.form.controls.extraFields.clear();
     for (const e of extra) this.addExtraRow(e.field, e.value);
@@ -770,46 +669,18 @@ export class CreateSummaryComponent implements HasPendingChanges {
     this.form.markAsPristine();
   }
 
-  // ---- running summary (sumaroon parent) ----
-  onParentSearch(text: string) {
-    this.parentSearch$.next(text);
-  }
-
-  /** Take over the running summary's content type and move the event date inside its range. */
-  private loadParent(id: string) {
-    this.summaries.get(id).subscribe((p) => {
-      if (p.kind !== SummaryKind.Running || !p.rangeStart || !p.rangeEnd) return;
-      this.parentInfo.set({
-        _id: p._id,
-        title: p.title,
-        rangeStart: p.rangeStart,
-        rangeEnd: p.rangeEnd,
-        labels: p.labels,
-        permissions: p.permissions,
-        contentTypeId: p.contentType._id,
-      });
-      this.parentOptions.update((o) => mergeById([{ _id: p._id, title: p.title }], o));
-      this.form.controls.contentType.setValue(p.contentType._id);
-      const date = this.form.controls.eventDate.value;
-      if (!date || this.outsideParentRange(date)) this.form.controls.eventDate.setValue(parseISO(p.rangeStart));
-    });
-  }
-
   // ---- sharing-section templates ----
   /** Replace the sharing section with the template's values; the fields stay editable afterwards. */
   applyTemplate(id: string | null) {
     const t = this.templates.list().find((x) => x._id === id);
     if (!t) return;
-    const sumaroon = this.kind() === SummaryKind.Sumaroon;
-    const canPlace = !sumaroon;
     const assignable = new Set(this.permissionGroups.assignable().map((p) => p._id));
     const permissions = t.permissions.filter((p) => assignable.has(p));
     const known = this.permissionGroups.byId();
     const taggedPermissions = t.taggedPermissions.filter((p) => known.has(p));
     const managed = new Set(this.managedFolders().map((f) => f._id));
-    const folders = canPlace ? t.folders.filter((f) => managed.has(f)) : [];
-    const skipped =
-      t.permissions.length - permissions.length + t.taggedPermissions.length - taggedPermissions.length + (canPlace ? t.folders.length - folders.length : 0);
+    const folders = t.folders.filter((f) => managed.has(f));
+    const skipped = t.permissions.length - permissions.length + t.taggedPermissions.length - taggedPermissions.length + t.folders.length - folders.length;
 
     this.templateUndo.set({ name: t.name, previousId: this.appliedTemplate(), values: this.sharingValues() });
     this.labelOptions.update((l) => this.withSelected(l, t.labels));
@@ -820,7 +691,7 @@ export class CreateSummaryComponent implements HasPendingChanges {
       taggedPermissions,
       labels: [...t.labels],
       // Folders the user doesn't manage can't be taken out, so they stay next to the template's.
-      ...(canPlace ? { folders: [...new Set([...this.lockedFolders().map((f) => f._id), ...folders])] } : {}),
+      folders: [...new Set([...this.lockedFolders().map((f) => f._id), ...folders])],
     });
     this.form.markAsDirty();
     this.appliedTemplate.set(t._id);
@@ -873,7 +744,6 @@ export class CreateSummaryComponent implements HasPendingChanges {
 
   // ---- template helpers ----
   pickContentType(t: IContentType) {
-    if (this.contentTypeLocked()) return;
     this.form.controls.contentType.setValue(t._id);
     this.form.controls.contentType.markAsDirty();
   }
@@ -904,10 +774,9 @@ export class CreateSummaryComponent implements HasPendingChanges {
   }
 
   // ---- inline sumaroons (new running summary) ----
-  private sumaroonRow(v?: { title?: string; eventDate?: Date | null; link?: string; content?: string }): SumaroonRow {
+  private sumaroonRow(v?: { eventDate?: Date | null; link?: string; content?: string }): SumaroonRow {
     const from = this.form?.controls.range.value[0] ?? null;
     return this.fb.group({
-      title: this.fb.control(v?.title ?? '', this.liteStyle() ? null : [Validators.required, Validators.maxLength(200)]),
       eventDate: this.fb.control<Date | null>(v?.eventDate ?? from, Validators.required),
       link: this.fb.control(v?.link ?? '', Validators.pattern(LINK_PATTERN)),
       content: this.fb.control(v?.content ?? '', Validators.required),
@@ -931,7 +800,7 @@ export class CreateSummaryComponent implements HasPendingChanges {
     const rows = this.form.controls.sumaroons;
     for (let i = rows.length - 1; i > 0; i--) {
       const r = rows.at(i).getRawValue();
-      if (!plainText.transform(r.content) && !r.link.trim() && !r.title.trim()) rows.removeAt(i);
+      if (!plainText.transform(r.content) && !r.link.trim()) rows.removeAt(i);
     }
   }
 
@@ -1059,16 +928,13 @@ export class CreateSummaryComponent implements HasPendingChanges {
     const c = this.form.controls;
     if (c.sumaroons.enabled) this.dropEmptySumaroons();
     // Drafts only need a title (plus what their kind can't exist without); publishing validates everything.
-    // A small sumaroon's title is made from its content, so its draft needs content instead.
-    const kindValid = c.parent.valid && c.range.valid && (this.kind() !== SummaryKind.Sumaroon || c.eventDate.valid);
-    const titleValid = this.liteSumaroon() ? c.content.valid : c.title.valid;
-    const valid = isDraft ? titleValid && kindValid && (c.sumaroons.disabled || c.sumaroons.valid) : this.form.valid;
+    const valid = isDraft ? c.title.valid && c.range.valid && (c.sumaroons.disabled || c.sumaroons.valid) : this.form.valid;
     if (!valid) {
       this.form.markAllAsTouched();
       for (const ctrl of Object.values(c.typeFields.controls)) ctrl.markAsDirty();
-      for (const ctrl of [c.title, c.content, c.permissions, c.labels, c.folders, c.parent, c.range, c.eventDate]) ctrl.markAsDirty();
+      for (const ctrl of [c.title, c.content, c.permissions, c.labels, c.folders, c.range, c.eventDate]) ctrl.markAsDirty();
       for (const row of c.sumaroons.controls) for (const ctrl of Object.values(row.controls)) ctrl.markAsDirty();
-      this.message.warning(isDraft && !this.liteSumaroon() ? 'חובה למלא כותרת' : 'יש להשלים את שדות החובה המסומנים');
+      this.message.warning(isDraft ? 'חובה למלא כותרת' : 'יש להשלים את שדות החובה המסומנים');
       this.scrollToFirstError();
       return;
     }
@@ -1086,11 +952,9 @@ export class CreateSummaryComponent implements HasPendingChanges {
     const payload: SummaryPayload = {
       id: this.summary()?._id,
       kind,
-      parentId: kind === SummaryKind.Sumaroon ? (v.parent ?? undefined) : undefined,
       rangeStart: kind === SummaryKind.Running && v.range.length === 2 ? format(v.range[0], DAY) : undefined,
       rangeEnd: kind === SummaryKind.Running && v.range.length === 2 ? format(v.range[1], DAY) : undefined,
-      link: kind === SummaryKind.Sumaroon ? v.link.trim() || undefined : undefined,
-      title: this.liteSumaroon() ? this.liteTitleFor(v.content, v.eventDate) : v.title.trim(),
+      title: v.title.trim(),
       // A new running summary has no content: its sumaroons are the content. (Older ones keep theirs when edited.)
       contentHtml: kind === SummaryKind.Running && !this.isEdit() ? '' : v.content,
       notesHtml: v.notes,
@@ -1101,7 +965,7 @@ export class CreateSummaryComponent implements HasPendingChanges {
       department: v.department,
       labels: v.labels,
       // Drafts never sit in a folder; sending none leaves existing placements alone. Folders the user can't leave always stay.
-      folderIds: kind !== SummaryKind.Sumaroon && !isDraft ? [...new Set([...this.lockedFolders().map((f) => f._id), ...v.folders])] : undefined,
+      folderIds: !isDraft ? [...new Set([...this.lockedFolders().map((f) => f._id), ...v.folders])] : undefined,
       permissions: v.permissions,
       taggedUsers: v.taggedUsers,
       taggedPermissions: v.taggedPermissions,
@@ -1116,7 +980,7 @@ export class CreateSummaryComponent implements HasPendingChanges {
     const saved$ = this.isEdit() ? this.summaries.update(payload, files) : this.summaries.create(payload, files);
     // Inline sumaroons need the running summary's id, so they are written after it, in order.
     const req = inline.length
-      ? saved$.pipe(switchMap((running) => concat(...inline.map((r) => this.summaries.create(this.inlineSumaroonPayload(running, r), []))).pipe(toArray(), map(() => running))))
+      ? saved$.pipe(switchMap((running) => concat(...inline.map((r) => this.sumaroonService.create(running._id, inlineSumaroonPayload(r)))).pipe(toArray(), map(() => running))))
       : saved$;
     req.subscribe({
       next: (s) => {
@@ -1124,50 +988,17 @@ export class CreateSummaryComponent implements HasPendingChanges {
         this.saving.set(false);
         this.clearLocalDraft();
         if (inline.length) this.message.success(inline.length === 1 ? 'נוספה תמציתונית אחת' : `נוספו ${inline.length} תמציתוניות`);
-        if (isDraft && v.folders.length && kind !== SummaryKind.Sumaroon)
+        if (isDraft && v.folders.length)
           this.message.info('טיוטות לא נכנסות לתיקיות — אפשר לשייך לתיקייה אחרי הפרסום');
         this.message.success(isDraft ? 'הטיוטה נשמרה' : SAVED_TEXT[kind][this.isEdit() ? 1 : 0]);
         if (this.modalRef) this.modalRef.close(s);
         else if (isDraft) this.router.navigate(['/profile', this.users.userId()], { queryParams: { tab: 'DRAFT' } });
-        // Running summaries have their own page; a sumaroon opens in its running summary's panel.
+        // Running summaries have their own page.
         else if (s.kind === SummaryKind.Running) this.router.navigate(['/running', s._id]);
-        else if (s.parentId) this.router.navigate(['/running', s.parentId], { queryParams: { summaryId: s._id } });
         else this.router.navigate(['/summaries'], { queryParams: { summaryId: s._id } });
       },
       error: () => this.saving.set(false),
     });
-  }
-
-  /**
-   * A small sumaroon's title: the start of its content. Editing a sumaroon written with a title of its own (full style)
-   * keeps that title.
-   */
-  private liteTitleFor(contentHtml: string, date: Date | null): string {
-    const s = this.summary();
-    if (s && s.title !== liteTitle(s.content, s.eventDate ? new Date(s.eventDate) : null)) return s.title;
-    return liteTitle(contentHtml, date);
-  }
-
-  /** A sumaroon of the running summary just saved: its title, date, link and content; the rest is the running summary's. */
-  private inlineSumaroonPayload(running: ISummary, r: FormValue['sumaroons'][number]): SummaryPayload {
-    return {
-      kind: SummaryKind.Sumaroon,
-      parentId: running._id,
-      link: r.link.trim() || undefined,
-      title: this.liteStyle() ? liteTitle(r.content, r.eventDate) : r.title.trim(),
-      contentHtml: r.content,
-      notesHtml: '',
-      contentType: running.contentType._id,
-      eventDate: r.eventDate ? format(r.eventDate, DAY) : undefined,
-      department: running.department,
-      labels: [],
-      permissions: [],
-      taggedUsers: [],
-      taggedPermissions: [],
-      summaryFields: [],
-      files: [],
-      isDraft: false,
-    };
   }
 
   private withSelected(list: string[], selected: string[]) {
@@ -1184,6 +1015,11 @@ export class CreateSummaryComponent implements HasPendingChanges {
     const rank = (x: T) => (u?.[pinnedKey].includes(id(x)) ? 0 : u?.[favKey].includes(id(x)) ? 1 : 2);
     return [...list].sort((a, b) => rank(a) - rank(b));
   }
+}
+
+/** A sumaroon of the running summary just saved: its date, link and content. */
+function inlineSumaroonPayload(r: FormValue['sumaroons'][number]): SumaroonPayload {
+  return { date: r.eventDate ? format(r.eventDate, DAY) : '', link: r.link.trim(), content: r.content };
 }
 
 function serialize(type: FieldsType, value: FieldValue): string {

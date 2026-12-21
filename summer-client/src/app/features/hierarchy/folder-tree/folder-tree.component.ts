@@ -503,7 +503,6 @@ export class FolderTreeComponent {
     this.service.addItems(folder._id, [s._id], true).subscribe((r) => {
       const reason = r.skipped[0]?.reason;
       if (reason === 'draft') this.message.warning('טיוטות לא נכנסות לתיקיות');
-      else if (reason === 'sumaroon') this.message.warning('תמציתונית נמצאת רק בתוך תמצית הרצף שלה');
       else if (reason) this.message.warning(`"${s.title}" לא נמצאה`);
       else {
         this.message.success(`"${s.title}" נוספה אל "${folder.name}"`);

@@ -49,6 +49,25 @@
   font-size: 15px;
 }
 
+.phone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 16px;
+  color: $dark-gray;
+}
+
+.phone-icon {
+  color: $primary-pink;
+}
+
+.phone-number {
+  font-weight: 700;
+  font-size: 15px;
+  color: $dark-blue;
+}
+
 .hint {
   font-size: 12px;
   color: $gray;

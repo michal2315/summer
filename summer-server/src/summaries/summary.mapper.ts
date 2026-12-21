@@ -1,6 +1,7 @@
-import { ApiSummary, ApiSummaryParent, toApiPermission, toRef } from '../common/api-types';
+import { ApiSumaroon, ApiSummary, toApiPermission, toRef } from '../common/api-types';
 import { toApiContentType, toApiField } from '../content-types/content-types.repository';
-import { FullSummary, ParentSummary } from './summaries.repository';
+import { FullSumaroon, SumaroonPreview } from './sumaroons.repository';
+import { FullSummary } from './summaries.repository';
 
 /**
  * DB aggregate → client ISummary. `visibleFolders` hides the summary's folder when the viewer cannot see it
@@ -12,9 +13,10 @@ export function toApiSummary(
     isFavorite: boolean;
     canEdit: boolean;
     visibleFolders: Set<string>;
-    parent?: ParentSummary;
     sumaroonCount?: number;
-    sumaroonPreview?: { id: string; title: string }[];
+    sumaroonPreview?: SumaroonPreview[];
+    /** exports only */
+    sumaroons?: FullSumaroon[];
   },
 ): ApiSummary {
   const eventDate = s.eventDate?.toISOString();
@@ -51,24 +53,24 @@ export function toApiSummary(
     canEdit: ctx.canEdit,
     timelineTitle: s.timelineTitle ?? undefined,
     kind: s.kind,
-    parentId: s.parentId ?? undefined,
-    parent: ctx.parent ? toApiParent(ctx.parent) : undefined,
-    link: s.link ?? undefined,
     rangeStart: s.rangeStart ?? undefined,
     rangeEnd: s.rangeEnd ?? undefined,
     sumaroonCount: s.kind === 'running' ? (ctx.sumaroonCount ?? 0) : undefined,
-    sumaroonPreview: s.kind === 'running' ? (ctx.sumaroonPreview ?? []).map((x) => ({ _id: x.id, title: x.title })) : undefined,
+    sumaroonPreview: s.kind === 'running' ? (ctx.sumaroonPreview ?? []).map((x) => ({ _id: x.id, date: x.date, text: x.text })) : undefined,
+    sumaroons: s.kind === 'running' && ctx.sumaroons ? ctx.sumaroons.map(toApiSumaroon) : undefined,
   };
 }
 
-function toApiParent(p: ParentSummary): ApiSummaryParent {
+export function toApiSumaroon(m: FullSumaroon): ApiSumaroon {
   return {
-    _id: p.id,
-    title: p.title,
-    rangeStart: p.rangeStart!,
-    rangeEnd: p.rangeEnd!,
-    labels: p.labels.map((l) => ({ name: l.label.name })),
-    permissions: sortedPermissions(p.permissions),
+    _id: m.id,
+    runningSummaryId: m.runningSummaryId,
+    date: m.date,
+    link: m.link,
+    content: m.contentHtml,
+    user: toRef(m.author),
+    creationDate: m.createdAt.toISOString(),
+    modifyDate: m.updatedAt.toISOString(),
   };
 }
 

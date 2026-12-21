@@ -11,6 +11,8 @@ import { NzModalService } from 'ng-zorro-antd/modal';
 import { provideQuillConfig } from 'ngx-quill/config';
 import { routes } from './routes/app.routes';
 import { authInterceptor, errorInterceptor } from './core/http/interceptors';
+import { feedbackInterceptor } from './features/pilot-feedback/feedback.interceptor';
+import { provideFeedback } from './features/pilot-feedback/provide-feedback';
 import { ICONS } from './icons';
 
 registerLocaleData(he);
@@ -19,8 +21,9 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withComponentInputBinding(), withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
-    // Order matters: auth headers → error toasts.
-    provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
+    // Order matters: pilot feedback log (outermost, sees every outcome) → auth headers → error toasts.
+    provideHttpClient(withInterceptors([authInterceptor, feedbackInterceptor, errorInterceptor])),
+    provideFeedback(), // temporary: pilot week only
     provideAnimationsAsync(),
     { provide: LOCALE_ID, useValue: 'he' },
     provideNzI18n(he_IL),

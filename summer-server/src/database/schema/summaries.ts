@@ -1,4 +1,4 @@
-import { AnyPgColumn, boolean, check, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { boolean, check, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { contentTypes, fields, labels, permissions } from './catalog';
 import { createdAt, id, updatedAt } from './columns';
@@ -12,10 +12,10 @@ export interface Mention {
 }
 
 /**
- * summary = a regular summary; running = a תמצית רצף (series header with a date range); sumaroon = a תמציתונית,
- * one entry of exactly one running summary. All three are summaries (feed, search, comments, files…).
+ * summary = a regular summary; running = a תמצית רצף (series header with a date range). A running summary's entries,
+ * its sumaroons (תמציתוניות), are not summaries: they live in `sumaroons`.
  */
-export const SUMMARY_KINDS = ['summary', 'running', 'sumaroon'] as const;
+export const SUMMARY_KINDS = ['summary', 'running'] as const;
 export type SummaryKind = (typeof SUMMARY_KINDS)[number];
 export const summaryKind = pgEnum('summary_kind', SUMMARY_KINDS);
 
@@ -42,13 +42,9 @@ export const summaries = pgTable(
     color: text().notNull().default(''),
     timelineTitle: text(),
     kind: summaryKind().notNull().default('summary'),
-    /** sumaroon → its running summary (required; deleting the running summary deletes its sumaroons). */
-    parentId: uuid().references((): AnyPgColumn => summaries.id, { onDelete: 'cascade' }),
-    /** running only: the series' calendar-day range (APP_TIMEZONE); sumaroon event dates must fall inside it. */
+    /** running only: the series' calendar-day range (APP_TIMEZONE); its sumaroons' dates must fall inside it. */
     rangeStart: date({ mode: 'string' }),
     rangeEnd: date({ mode: 'string' }),
-    /** sumaroon only: source link. */
-    link: text(),
     createdBy: uuid()
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -56,20 +52,21 @@ export const summaries = pgTable(
     updatedAt: updatedAt(),
     /** Optimistic-concurrency version, bumped on every meaningful change. */
     version: integer().notNull().default(1),
+    /** In the trash since then: hidden everywhere, restorable by its editors for TRASH_DAYS, then deleted for good. */
+    deletedAt: timestamp({ withTimezone: true }),
+    deletedBy: uuid().references(() => users.id, { onDelete: 'set null' }),
   },
   (t) => [
     index('summaries_feed_idx').on(t.createdAt.desc(), t.id.desc()),
     index('summaries_event_idx').on(t.eventDate.desc(), t.id.desc()),
     index('summaries_author_idx').on(t.createdBy, t.createdAt.desc()),
     index('summaries_content_type_idx').on(t.contentTypeId),
-    index('summaries_parent_idx').on(t.parentId),
-    check('summaries_sumaroon_has_parent', sql`(${t.kind} = 'sumaroon') = (${t.parentId} is not null)`),
+    index('summaries_deleted_idx').on(t.deletedAt).where(sql`${t.deletedAt} is not null`),
     check(
       'summaries_range_only_running',
       sql`case when ${t.kind} = 'running' then ${t.rangeStart} is not null and ${t.rangeEnd} is not null and ${t.rangeStart} <= ${t.rangeEnd}
                else ${t.rangeStart} is null and ${t.rangeEnd} is null end`,
     ),
-    check('summaries_link_only_sumaroon', sql`${t.kind} = 'sumaroon' or ${t.link} is null`),
   ],
 );
 
@@ -182,4 +179,31 @@ export const comments = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index().on(t.summaryId, t.createdAt)],
+);
+
+/**
+ * A sumaroon (תמציתונית): one dated entry of a running summary, only a link, a date and content. Everything else
+ * (permissions, labels, content type…) is its running summary's: whoever can see the running summary sees all of its
+ * sumaroons, and only its editors write them. The date must fall inside the running summary's range (migration 0027).
+ */
+export const sumaroons = pgTable(
+  'sumaroons',
+  {
+    id: id(),
+    runningSummaryId: summaryFk(),
+    /** Source link (http/https); '' = none. */
+    link: text().notNull().default(''),
+    /** Calendar day (APP_TIMEZONE). */
+    date: date({ mode: 'string' }).notNull(),
+    /** Sanitized Quill HTML. */
+    contentHtml: text().notNull().default(''),
+    /** Plain-text projection of contentHtml, maintained by the server for search. */
+    contentText: text().notNull().default(''),
+    createdBy: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'restrict' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('sumaroons_running_date_idx').on(t.runningSummaryId, t.date, t.id), index().on(t.createdBy)],
 );

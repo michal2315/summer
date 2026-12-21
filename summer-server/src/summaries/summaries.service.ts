@@ -3,21 +3,23 @@ import { SQL, and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { CurrentUser } from '../auth/identity-provider';
 import { CapsulesService } from '../capsules/capsules.service';
-import { ApiAccessStats, ApiBulkResult, ApiSummary, SummaryLengths, toApiPermission } from '../common/api-types';
+import { ApiAccessStats, ApiBulkResult, ApiSummary, ApiTrashItem, SummaryLengths, toApiPermission } from '../common/api-types';
 import { htmlToText, sanitizeQuill } from '../common/html';
-import { calendarDayRange, parseEventDate } from '../common/time';
+import { parseEventDate } from '../common/time';
 import { parse, unique, zId } from '../common/validation';
 import { APP_CONFIG, AppConfig } from '../config/app-config';
 import { ContentTypesRepository, FieldRow } from '../content-types/content-types.repository';
 import { DatabaseService } from '../database/database.service';
 import { FieldType, SUMMARY_KINDS, summaries } from '../database/schema';
 import { LabelsRepository } from '../labels/labels.repository';
-import { NotificationsService } from '../notifications/notifications.service';
+import { Delivered, NotificationsService } from '../notifications/notifications.service';
 import { validPermissionSet } from '../permissions/permission-assignment';
 import { PermissionsRepository } from '../permissions/permissions.repository';
 import { UsersRepository } from '../users/users.repository';
 import { FilesService, UploadedFile } from './files.service';
+import { SumaroonsRepository } from './sumaroons.repository';
 import { SummariesRepository, SummaryRow, SummaryValues } from './summaries.repository';
+import { TRASH_DAYS } from './summary.access';
 import { toApiSummary } from './summary.mapper';
 import { BUCKETS, Bucket, SummarySearch, capsuleRefs, summarySearchSchema } from './summary-search';
 
@@ -52,20 +54,11 @@ const payloadSchema = z.object({
   /** edit: existing attachment names to keep */
   files: z.array(z.string()).max(200).default([]),
   isDraft: z.boolean().default(false),
-  /** summary | running (תמצית רצף) | sumaroon (תמציתונית). Fixed at creation. */
+  /** summary | running (תמצית רצף). Fixed at creation. (Sumaroons have their own routes: sumaroons.controller.ts.) */
   kind: z.enum(SUMMARY_KINDS).default('summary'),
-  /** sumaroon: its running summary. Fixed at creation. */
-  parentId: zId.nullish(),
   /** running: calendar-day range, yyyy-MM-dd */
   rangeStart: z.string().regex(DAY_RE).nullish(),
   rangeEnd: z.string().regex(DAY_RE).nullish(),
-  /** sumaroon: source link */
-  link: z
-    .string()
-    .trim()
-    .max(2000)
-    .refine((v) => v === '' || /^https?:\/\//i.test(v), 'link must start with http:// or https://')
-    .nullish(),
   /** Optional optimistic-concurrency token (ISummary does not expose it yet). */
   version: z.number().int().positive().optional(),
 });
@@ -93,8 +86,7 @@ interface ValidInput {
   keepFiles: string[];
 }
 
-const SUMAROON_ONLY_INSIDE = 'a sumaroon lives only inside its running summary';
-/** How many sumaroon titles a running summary card previews. */
+/** How many sumaroons a running summary card previews. */
 const SUMAROON_PREVIEW = 3;
 
 @Injectable()
@@ -103,6 +95,7 @@ export class SummariesService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
     private readonly repo: SummariesRepository,
+    private readonly sumaroons: SumaroonsRepository,
     private readonly contentTypes: ContentTypesRepository,
     private readonly labels: LabelsRepository,
     private readonly users: UsersRepository,
@@ -114,28 +107,29 @@ export class SummariesService {
 
   // ---------------------------------------------------------------- reads
 
-  /** Hydrate ids (in order) for the caller. Callers must have already filtered `ids` by visibility. */
-  async hydrate(me: CurrentUser, ids: string[]): Promise<ApiSummary[]> {
+  /**
+   * Hydrate ids (in order) for the caller. Callers must have already filtered `ids` by visibility. `withSumaroons`
+   * (exports): running summaries come with all of their sumaroons.
+   */
+  async hydrate(me: CurrentUser, ids: string[], opts: { withSumaroons?: boolean } = {}): Promise<ApiSummary[]> {
     const rows = await this.repo.loadFull(ids);
     const runningIds = rows.filter((r) => r.kind === 'running').map((r) => r.id);
-    const [favorites, editable, visibleFolders, parents, counts, previews] = await Promise.all([
+    const [favorites, editable, visibleFolders, counts, previews, all] = await Promise.all([
       this.repo.favoriteIds(me.id, ids),
       this.repo.visibleIds(me, ids, 'edit'),
       this.repo.visibleFolderIds(me, unique(rows.flatMap((r) => r.folders.map((f) => f.folderId)))),
-      // A visible sumaroon implies a visible running summary (summary.access.ts).
-      this.repo.parents(unique(rows.flatMap((r) => (r.parentId ? [r.parentId] : [])))),
-      this.repo.sumaroonCounts(runningIds, this.repo.visible(me)),
-      this.repo.sumaroonPreviews(runningIds, this.repo.visible(me), SUMAROON_PREVIEW),
+      this.sumaroons.counts(runningIds),
+      this.sumaroons.previews(runningIds, SUMAROON_PREVIEW),
+      opts.withSumaroons ? this.sumaroons.forRunning(runningIds) : undefined,
     ]);
-    const parentById = new Map(parents.map((p) => [p.id, p]));
     return rows.map((r) =>
       toApiSummary(r, {
         isFavorite: favorites.has(r.id),
         canEdit: editable.has(r.id),
         visibleFolders,
-        parent: r.parentId ? parentById.get(r.parentId) : undefined,
         sumaroonCount: counts.get(r.id),
         sumaroonPreview: previews.get(r.id),
+        sumaroons: all ? (all.get(r.id) ?? []) : undefined,
       }),
     );
   }
@@ -252,12 +246,6 @@ export class SummariesService {
     let createdId: string | undefined;
     try {
       await this.database.transaction(async () => {
-        // Serialize with edits of the running summary (its range or content type may be changing).
-        if (input.values.parentId) {
-          const parent = await this.repo.lockForUpdate(input.values.parentId);
-          if (!parent) throw new BadRequestException('unknown running summary');
-          this.assertFitsParent(input.values, parent);
-        }
         const id = await this.repo.insert({ ...input.values, createdBy: me.id });
         createdId = id;
         await this.repo.addEditor(id, me.id);
@@ -265,8 +253,8 @@ export class SummariesService {
         await this.repo.addFolders(id, input.folderIds ?? []);
         await this.repo.addFiles(id, await this.files.store(id, uploads));
         if (!input.values.isDraft) {
-          await this.notifyTagged(me, id, input.values.title, input.taggedUserIds, input.taggedPermissionIds);
-          await this.notifications.onPublished(this.published(id, input), me);
+          const tagged = await this.notifyTagged(me, id, input.values.title, input.taggedUserIds, input.taggedPermissionIds);
+          await this.notifications.onPublished(this.published(id, input), me, tagged);
         }
       });
     } catch (e) {
@@ -309,9 +297,9 @@ export class SummariesService {
         if (!input.values.isDraft) {
           const newlyTagged = input.taggedUserIds.filter((u) => current.isDraft || !previousTagged.includes(u));
           const newlyTaggedGroups = input.taggedPermissionIds.filter((p) => current.isDraft || !previousTaggedGroups.includes(p));
-          await this.notifyTagged(me, id, input.values.title, newlyTagged, newlyTaggedGroups);
-          if (current.isDraft) await this.notifications.onPublished(this.published(id, input), me);
-          else await this.notifications.onUpdated(this.published(id, input), me);
+          const tagged = await this.notifyTagged(me, id, input.values.title, newlyTagged, newlyTaggedGroups);
+          if (current.isDraft) await this.notifications.onPublished(this.published(id, input), me, tagged);
+          else await this.notifications.onUpdated(this.published(id, input), me, tagged);
         }
       });
     } catch (e) {
@@ -347,17 +335,55 @@ export class SummariesService {
     return inputs.length;
   }
 
+  /** Into the trash (a running summary takes its sumaroons with it). Restorable for TRASH_DAYS; files stay until then. */
   async delete(me: CurrentUser, id: string): Promise<void> {
     await this.database.transaction(async () => {
       if (!(await this.repo.lockForUpdate(id))) throw new NotFoundException();
       await this.assertEditable(me, id);
-      // Deleting a running summary deletes its sumaroons (FK cascade), whoever wrote them.
-      const sumaroons = await this.repo.sumaroonIds(id);
-      await this.repo.delete(id);
-      await this.database.afterCommit(async () => {
-        for (const sid of [id, ...sumaroons]) await this.files.removeAll(sid);
-      });
+      await this.repo.moveToTrash([id], me.id);
     });
+  }
+
+  /** The caller's trash: what they wrote or could edit, deleted in the last TRASH_DAYS. */
+  async trash(me: CurrentUser): Promise<ApiTrashItem[]> {
+    const rows = await this.repo.trash(me);
+    const ref = (u: { id: string; username: string; fullName: string } | null) => (u ? { _id: u.id, username: u.username, fullName: u.fullName } : null);
+    return rows.map((r) => ({
+      _id: r.id,
+      title: r.title,
+      kind: r.kind,
+      isDraft: r.isDraft,
+      contentType: { _id: r.contentType.id, name: r.contentType.name, displayName: r.contentType.displayName, icon: r.contentType.icon ?? undefined, color: r.contentType.color ?? undefined },
+      author: ref(r.author)!,
+      deletedAt: r.deletedAt!.toISOString(),
+      deletedBy: ref(r.deletedBy),
+      purgeAt: new Date(r.deletedAt!.getTime() + TRASH_DAYS * 864e5).toISOString(),
+    }));
+  }
+
+  /** A summary in the caller's trash, with all its sumaroons. */
+  async trashed(me: CurrentUser, id: string): Promise<ApiSummary> {
+    if (!(await this.repo.restorableIds(me, [id])).has(id)) throw new NotFoundException();
+    const [summary] = await this.hydrate(me, [id], { withSumaroons: true });
+    return summary;
+  }
+
+  /** Back out of the trash, as it was (folders, permissions, sumaroons, files). */
+  async restore(me: CurrentUser, id: string): Promise<ApiSummary> {
+    await this.database.transaction(async () => {
+      if (!(await this.repo.lockForUpdate(id))) throw new NotFoundException();
+      if (!(await this.repo.restorableIds(me, [id])).has(id)) throw new NotFoundException();
+      await this.repo.restore(id);
+    });
+    const [summary] = await this.hydrate(me, [id]);
+    return summary;
+  }
+
+  /** Delete for good what has been in the trash for TRASH_DAYS, with its files. */
+  async purgeTrash(): Promise<number> {
+    const ids = await this.database.transaction(() => this.repo.purgeTrash());
+    for (const id of ids) await this.files.removeAll(id);
+    return ids.length;
   }
 
   /**
@@ -424,14 +450,7 @@ export class SummariesService {
     const ids = unique(parse(bulkIdsSchema, body).summaryIds);
     return this.database.transaction(async () => {
       const { editable, skipped } = await this.lockEditable(me, ids);
-      const gone: string[] = [];
-      for (const id of editable) {
-        gone.push(id, ...(await this.repo.sumaroonIds(id)));
-        await this.repo.delete(id);
-      }
-      await this.database.afterCommit(async () => {
-        for (const sid of unique(gone)) await this.files.removeAll(sid);
-      });
+      await this.repo.moveToTrash(editable, me.id);
       return { applied: editable, skipped };
     });
   }
@@ -460,28 +479,12 @@ export class SummariesService {
     return { meta, stream: this.files.open(id, fileName) };
   }
 
-  /** For folders: which of `ids` are sumaroons (they cannot be placed anywhere but their running summary). */
-  onlySumaroons(ids: string[]): Promise<string[]> {
-    return this.repo.onlySumaroons(ids);
-  }
-
   // ---------------------------------------------------------------- helpers
 
-  /** A sumaroon uses its running summary's content type and must be dated inside its range. */
-  private assertFitsParent(v: Pick<SummaryValues, 'contentTypeId' | 'eventDate'>, parent: SummaryRow): void {
-    if (parent.kind !== 'running') throw new BadRequestException('parent must be a running summary');
-    if (v.contentTypeId !== parent.contentTypeId) throw new BadRequestException("a sumaroon uses its running summary's content type");
-    const [from, to] = calendarDayRange(parent.rangeStart!, parent.rangeEnd!, this.config.timezone);
-    if (!v.eventDate || v.eventDate < from || v.eventDate > to) throw new BadRequestException("a sumaroon's date must be inside its running summary's range");
-  }
-
-  /** Editing a running summary must not strand its sumaroons: content type is locked while it has any; the range must still cover them. */
+  /** Editing a running summary must not strand its sumaroons: the range must still cover them (a trigger checks too). */
   private async assertSumaroonsStillFit(current: SummaryRow, next: Partial<SummaryValues>): Promise<void> {
-    if (!(await this.repo.sumaroonIds(current.id)).length) return;
-    if (next.contentTypeId !== current.contentTypeId) throw new BadRequestException('the content type of a running summary with sumaroons cannot change');
     if (next.rangeStart === current.rangeStart && next.rangeEnd === current.rangeEnd) return;
-    const [from, to] = calendarDayRange(next.rangeStart!, next.rangeEnd!, this.config.timezone);
-    if (await this.repo.sumaroonsOutside(current.id, from, to)) throw new BadRequestException('some sumaroons fall outside the new range');
+    if (await this.sumaroons.countOutside(current.id, next.rangeStart!, next.rangeEnd!)) throw new BadRequestException('some sumaroons fall outside the new range');
   }
 
   private async writeRelations(id: string, input: ValidInput): Promise<void> {
@@ -515,11 +518,15 @@ export class SummariesService {
     if (!(await this.repo.visibleFolderIds(me, [folderId], 'edit')).has(folderId)) throw new ForbiddenException('only a folder’s managers may move summaries in or out of it');
   }
 
-  /** Tagged users, then members of tagged groups who weren't tagged by name: one notification each. */
-  private async notifyTagged(me: CurrentUser, id: string, title: string, userIds: string[], permissionIds: string[]): Promise<void> {
+  /**
+   * Tagged users, then members of tagged groups who weren't tagged by name: one notification each. Returned, so the
+   * same save's alerts ride on them instead of notifying those people twice.
+   */
+  private async notifyTagged(me: CurrentUser, id: string, title: string, userIds: string[], permissionIds: string[]): Promise<Delivered[]> {
     const n = { summaryId: id, kind: 'tag' as const, createdBy: me.id };
-    await this.notifications.notify(userIds, { ...n, text: `${me.fullName} תייג/ה אותך בתמצית "${title}"` });
-    await this.notifications.notifyGroups(permissionIds, n, (group) => `${me.fullName} תייג/ה את "${group}" בתמצית "${title}"`, userIds);
+    const named = await this.notifications.notify(userIds, { ...n, text: `${me.fullName} תייג/ה אותך בתמצית "${title}"` });
+    const groups = await this.notifications.notifyGroups(permissionIds, n, (group) => `${me.fullName} תייג/ה את "${group}" בתמצית "${title}"`, userIds);
+    return [...named, ...groups];
   }
 
   /** What query alerts are checked against (inside the write's transaction, so the saved rows are what matches). */
@@ -527,10 +534,16 @@ export class SummariesService {
     return {
       id,
       title: input.values.title,
-      matchesSearch: async (search: Record<string, unknown>) => {
-        const f = summarySearchSchema.safeParse(search);
-        return f.success && (await this.repo.count(and(eq(summaries.id, id), ...(await this.filters(f.data)))!)) > 0;
-      },
+      text: { title: input.values.title, content: input.values.contentText ?? '', labels: input.labelNames },
+      matchesSearch: this.matcher(id),
+    };
+  }
+
+  /** Does summary `id` match a saved search? (Alerts; the same SQL as the feed.) */
+  matcher(id: string): (search: Record<string, unknown>) => Promise<boolean> {
+    return async (search) => {
+      const f = summarySearchSchema.safeParse(search);
+      return f.success && (await this.repo.count(and(eq(summaries.id, id), ...(await this.filters(f.data)))!)) > 0;
     };
   }
 
@@ -539,22 +552,12 @@ export class SummariesService {
     const contentType = await this.contentTypes.contentType(p.contentType);
     if (!contentType) throw new BadRequestException('unknown content type');
 
-    const parentId = p.parentId ?? null;
-    if (existing && (existing.kind !== p.kind || existing.parentId !== parentId)) throw new BadRequestException('kind and running summary cannot change');
-    const isSumaroon = p.kind === 'sumaroon';
-    if (isSumaroon !== !!parentId) throw new BadRequestException('a sumaroon needs a running summary (and only a sumaroon has one)');
+    if (existing && existing.kind !== p.kind) throw new BadRequestException('kind cannot change');
     if (p.kind === 'running' ? !p.rangeStart || !p.rangeEnd || p.rangeStart > p.rangeEnd : p.rangeStart || p.rangeEnd)
       throw new BadRequestException('a running summary needs a date range (rangeStart ≤ rangeEnd); other kinds have none');
-    if (!isSumaroon && p.link) throw new BadRequestException('only a sumaroon has a link');
-    let parent: SummaryRow | undefined;
-    if (parentId) {
-      // You need to see the running summary to add to it.
-      if (!(await this.repo.visibleIds(me, [parentId])).has(parentId)) throw new BadRequestException('unknown running summary');
-      parent = await this.repo.findById(parentId);
-    }
 
-    // A sumaroon inherits its running summary's permissions, so its own are optional extras; drafts may have none.
-    const permissionIds = await validPermissionSet(this.permissions, me, p.permissions, { required: !p.isDraft && !isSumaroon, what: 'a published summary' });
+    // Drafts may have no permissions (only their creator sees them).
+    const permissionIds = await validPermissionSet(this.permissions, me, p.permissions, { required: !p.isDraft, what: 'a published summary' });
 
     const labelNames = cleanLabels(p.labels);
 
@@ -567,8 +570,7 @@ export class SummariesService {
         if (!def) throw new BadRequestException(`unknown field ${fieldId}`);
         return { fieldId, value: validateFieldValue(def, value) };
       });
-    // A sumaroon is one entry of its running summary: the content type's required fields are the running summary's to fill.
-    if (!p.isDraft && !isSumaroon) {
+    if (!p.isDraft) {
       const missing = contentType.fields.filter((f) => f.required && !fieldValues.some((v) => v.fieldId === f.fieldId));
       if (missing.length) throw new BadRequestException('required content-type fields are missing');
     }
@@ -581,7 +583,6 @@ export class SummariesService {
 
     const folderIds = p.folderIds == null ? undefined : unique(p.folderIds);
     if (folderIds?.length) {
-      if (isSumaroon) throw new BadRequestException(SUMAROON_ONLY_INSIDE);
       if (p.isDraft) throw new BadRequestException('drafts cannot be placed in a folder');
       // On edit, only joining or leaving a folder needs its managers (see syncFolders).
       if (!existing) for (const f of folderIds) await this.assertManagesFolder(me, f);
@@ -592,8 +593,6 @@ export class SummariesService {
       eventDate = parseEventDate(p.eventDate, p.eventSecTime ?? undefined, this.config.timezone);
       if (!eventDate) throw new BadRequestException('eventDate must be yyyy-MM-dd and eventSecTime HH:mm');
     }
-
-    if (parent) this.assertFitsParent({ contentTypeId: contentType.id, eventDate }, parent);
 
     const contentHtml = sanitizeQuill(p.contentHtml);
     const notesHtml = sanitizeQuill(p.notesHtml);
@@ -610,10 +609,8 @@ export class SummariesService {
         eventDate,
         eventHasTime: !!(eventDate && p.eventSecTime),
         kind: p.kind,
-        parentId,
         rangeStart: p.kind === 'running' ? p.rangeStart! : null,
         rangeEnd: p.kind === 'running' ? p.rangeEnd! : null,
-        link: isSumaroon ? p.link || null : null,
       },
       permissionIds,
       labelNames,

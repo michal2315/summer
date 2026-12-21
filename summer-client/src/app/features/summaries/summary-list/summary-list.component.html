@@ -3,37 +3,6 @@
     <nz-divider [nzText]="group.label" nzOrientation="right" />
   }
   @for (item of group.items; track item.key) {
-    @if (item.type === 'bundle') {
-      <!-- In select mode the bundle's checkbox selects all of its sumaroons. -->
-      <div class="bundle-row">
-      @if (store.selectMode()) {
-        @let picked = bundlePicked(item.sumaroons);
-        <label
-          nz-checkbox
-          class="bundle-check"
-          [nzChecked]="picked === 'all'"
-          [nzIndeterminate]="picked === 'some'"
-          (nzCheckedChange)="store.toggleSelectedMany(idsOf(item.sumaroons))"
-          [attr.aria-label]="'בחירת ' + item.sumaroons.length + ' התמציתוניות מתוך ' + item.parent.title"
-        ></label>
-      }
-      <button type="button" class="bundle" (click)="openRunning(item.parent._id)" [attr.data-summary-id]="item.sumaroons[0]._id">
-        <span class="bundle-head">
-          <span nz-icon nzType="unordered-list"></span>
-          <span>{{ item.sumaroons.length }} תמציתוניות חדשות ב</span>
-          <span class="bundle-title">{{ item.parent.title }}</span>
-        </span>
-        <span class="bundle-list">
-          @for (s of item.sumaroons.slice(0, bundlePreview); track s._id) {
-            <span class="bundle-item">{{ s.title }}</span>
-          }
-          @if (item.sumaroons.length > bundlePreview) {
-            <span class="bundle-more">ועוד {{ item.sumaroons.length - bundlePreview }}</span>
-          }
-        </span>
-      </button>
-      </div>
-    } @else {
     <app-summary-card
       [summary]="item.summary"
       [search]="search()"
@@ -46,7 +15,6 @@
       [attr.data-summary-id]="item.summary._id"
       (toggleOpen)="toggle.emit($event)"
     />
-    }
   }
 }
 

@@ -1,7 +1,7 @@
 <!-- width/height attrs: keeps Summy small even before the component stylesheet applies -->
 <svg class="summy" viewBox="0 0 120 120" [attr.width]="size()" [attr.height]="size()">
   <defs>
-    <linearGradient id="summy-face" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient [attr.id]="gradientId" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" style="stop-color: var(--summy-face, #ffc94a)" />
       <stop offset="100%" style="stop-color: var(--primary-orange)" />
     </linearGradient>
@@ -14,7 +14,7 @@
   </g>
 
   <g class="body">
-    <circle class="face" cx="60" cy="60" r="34" fill="url(#summy-face)" />
+    <circle class="face" cx="60" cy="60" r="34" [attr.fill]="'url(#' + gradientId + ')'" />
     <circle class="cheek" cx="42" cy="68" r="5" />
     <circle class="cheek" cx="78" cy="68" r="5" />
 
@@ -124,6 +124,79 @@
           <circle class="dot" cx="71" cy="55" r="2" />
         </g>
         <path class="mouth" d="M50 73 q10 6 20 -2" />
+      }
+      @case ('love') {
+        <path class="happy" d="M43 57 q6 -7 12 0 M65 57 q6 -7 12 0" />
+        <path class="grin" d="M45 67 q15 17 30 0 z" />
+        <path class="heart" d="M92 30 c-3 -5 -10 -3 -9 3 c1 4 9 9 9 9 c0 0 8 -5 9 -9 c1 -6 -6 -8 -9 -3 z" />
+      }
+      @case ('sad') {
+        <path class="mouth" d="M42 48 l10 4 M78 48 l-10 4" />
+        <g class="eyes">
+          <ellipse cx="49" cy="58" rx="3.5" ry="4.5" />
+          <ellipse cx="71" cy="58" rx="3.5" ry="4.5" />
+        </g>
+        <path class="mouth" d="M48 79 q12 -11 24 0" />
+        <path class="sweat" d="M89 40 q5 8 0 11 q-5 -3 0 -11 z" />
+      }
+      @case ('detective') {
+        <!-- One eye squints, the other looks big through the glass. -->
+        <path class="mouth" d="M43 57 h10" />
+        <path class="mouth" d="M51 75 q8 4 16 0" />
+        <g class="loupe">
+          <circle class="loupe-lens" cx="74" cy="57" r="13" />
+          <ellipse class="loupe-eye" cx="74" cy="57" rx="5" ry="6" />
+          <path class="loupe-handle" d="M84 67 l14 14" />
+        </g>
+      }
+      @case ('confused') {
+        <path class="mouth" d="M41 47 l11 -4 M68 46 h11" />
+        <g class="eyes">
+          <ellipse cx="47" cy="56" rx="3.5" ry="4.5" />
+          <ellipse cx="73" cy="56" rx="3.5" ry="4.5" />
+        </g>
+        <path class="mouth" d="M47 75 q4 -4 8 0 t8 0 t8 0" />
+        <text class="question" x="91" y="34">?</text>
+      }
+      @case ('idea') {
+        <path class="happy" d="M43 57 q6 -7 12 0 M65 57 q6 -7 12 0" />
+        <path class="grin" d="M48 68 q12 13 24 0 z" />
+        <g class="bulb">
+          <path class="bulb-glow" d="M99 4 v-5 M112 10 l4 -4 M86 10 l-4 -4 M117 22 h5 M81 22 h-5" />
+          <circle class="bulb-glass" cx="99" cy="21" r="10" />
+          <rect class="bulb-base" x="94" y="30" width="10" height="7" rx="2" />
+        </g>
+      }
+      @case ('chatty') {
+        <g class="eyes">
+          <ellipse cx="49" cy="56" rx="3.5" ry="4.5" />
+          <ellipse cx="71" cy="56" rx="3.5" ry="4.5" />
+        </g>
+        <path class="mouth" d="M49 71 q11 9 22 0" />
+        <g class="bubble">
+          <path class="bubble-shape" d="M82 6 h28 a8 8 0 0 1 8 8 v8 a8 8 0 0 1 -8 8 h-18 l-8 7 v-7 h-2 a8 8 0 0 1 -8 -8 v-8 a8 8 0 0 1 8 -8 z" />
+          <circle class="bubble-dot" cx="88" cy="18" r="2.4" />
+          <circle class="bubble-dot" cx="96" cy="18" r="2.4" />
+          <circle class="bubble-dot" cx="104" cy="18" r="2.4" />
+        </g>
+      }
+      @case ('pilot') {
+        <!-- Keep in step with pilot-feedback-viewer/public/summy-pilot.svg (the viewer can't use this component). -->
+        <path class="scarf-tail" d="M72 90 q16 0 26 10 q-13 0 -24 -4 z" />
+        <path class="scarf" d="M42 86 q18 10 36 0 l2 7 q-20 11 -40 0 z" />
+        <rect class="cap-flap" x="22" y="52" width="13" height="24" rx="6.5" />
+        <rect class="cap-flap" x="85" y="52" width="13" height="24" rx="6.5" />
+        <path class="cap" d="M25 60 Q24 24 60 23 Q96 24 95 60 Q86 45 60 44 Q34 45 25 60 Z" />
+        <path class="cap-seam" d="M60 24 v19" />
+        <path class="goggle-strap" d="M27 41 Q60 31 93 41" />
+        <circle class="goggle" cx="47" cy="37" r="8.5" />
+        <circle class="goggle" cx="73" cy="37" r="8.5" />
+        <path class="goggle-glint" d="M43 34 l3 -2 M69 34 l3 -2" />
+        <g class="eyes">
+          <ellipse cx="49" cy="58" rx="3.5" ry="4.5" />
+          <ellipse cx="71" cy="58" rx="3.5" ry="4.5" />
+        </g>
+        <path class="grin" d="M48 68 q12 13 24 0 z" />
       }
       @default {
         <g class="eyes">

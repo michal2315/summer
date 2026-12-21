@@ -22,7 +22,6 @@ import { SummaryDetailComponent } from '../summary-detail/summary-detail.compone
 import { SummaryListStore } from '../summary-list.store';
 import { EmptyState, SummaryListComponent } from '../summary-list/summary-list.component';
 import { SummarySearchComponent } from '../summary-search/summary-search.component';
-import { SumaroonTimelineComponent } from '../../running/sumaroon-timeline/sumaroon-timeline.component';
 
 const TABS: { value: SummarySearch; label: string; key: 'summary' | 'draft' | 'tagged' | 'favorite' }[] = [
   { value: SummarySearch.Summary, label: 'תמציות', key: 'summary' },
@@ -31,7 +30,7 @@ const TABS: { value: SummarySearch; label: string; key: 'summary' | 'draft' | 't
   { value: SummarySearch.Favorite, label: 'מועדפים', key: 'favorite' },
 ];
 
-type View = 'list' | 'table' | 'timeline';
+type View = 'list' | 'table';
 
 const jsonEqual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -52,7 +51,6 @@ const jsonEqual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringi
     ScrollRailComponent,
     SummarySearchComponent,
     SummaryListComponent,
-    SumaroonTimelineComponent,
     SummariesTableComponent,
     SummaryDetailComponent,
     SortRowComponent,
@@ -89,14 +87,10 @@ export class SummaryBrowserComponent {
   readonly accessCount = input(false);
   /** Open a running summary through the `runningId` query param instead of its own page (hierarchy). */
   readonly openRunningInPlace = input(false);
-  /** List this running summary's sumaroons. */
-  readonly runningId = input<string | null>(null);
   /** Route prefix for the side panel's full-screen button (the open summary's id is appended). */
   readonly fullScreenBase = input<string[] | null>(null);
   /** Pin the projected [browser-header] under the search row while the list scrolls. */
   readonly stickyHeader = input(false);
-  /** Feed: bundle sumaroons of the same running summary into one row — only while nothing is searched or filtered. */
-  readonly groupSumaroons = input(false);
 
   readonly tabs = TABS;
   private readonly params = toSignal(this.route.queryParams, { initialValue: {} as Params });
@@ -105,31 +99,21 @@ export class SummaryBrowserComponent {
   readonly tab = computed<SummarySearch>(() => (this.showTabs() && (this.params()['tab'] as SummarySearch)) || SummarySearch.Summary);
   readonly tabIndex = computed(() => TABS.findIndex((t) => t.value === this.tab()));
   readonly openId = computed<string | null>(() => this.params()['summaryId'] ?? null);
-  /** A running summary opens on its timeline; elsewhere the card list is the default. */
-  private readonly defaultView = computed<View>(() => (this.runningId() ? 'timeline' : 'list'));
+  private readonly defaultView: View = 'list';
   readonly view = computed<View>(() => {
     const v = this.params()['view'];
-    if (v === 'table' || v === 'list') return v;
-    if (v === 'timeline' && this.runningId()) return 'timeline';
-    return this.defaultView();
+    return v === 'table' || v === 'list' ? v : this.defaultView;
   });
-  /** A running summary reads in order: earliest first by default. */
-  private readonly defaultSort = computed<SortKey>(() => (this.runningId() ? 'eventDate' : DEFAULT_SORT));
-  // Sumaroons always run in timestamp order; only other lists can be re-sorted.
-  readonly sort = computed<SortKey>(() => (this.runningId() ? 'eventDate' : (this.search().sort ?? this.defaultSort())));
-  /** The search with its effective sort filled in (the timeline numbers and groups by it). */
-  readonly sortedSearch = computed<ISummarySearch>(() => ({ ...this.search(), sort: this.sort() }));
+  private readonly defaultSort: SortKey = DEFAULT_SORT;
+  readonly sort = computed<SortKey>(() => this.search().sort ?? this.defaultSort);
   /** Anything searched or filtered (sort and view don't count). */
   readonly filtered = computed(() => {
     const s = this.search();
     const filled = (v: unknown) => (Array.isArray(v) ? v.length > 0 : !!v);
     return [s.text, s.labels, s.users, s.contentTypes, s.colors, s.dates, s.createdDates, s.folders, s.department, s.kinds].some(filled);
   });
-  /** Grouping hides individual sumaroons, so it's off as soon as anything is searched or filtered. */
-  readonly groupActive = computed(() => this.groupSumaroons() && this.tab() === SummarySearch.Summary && !this.filtered());
 
   constructor() {
-    effect(() => this.store.runningInPlace.set(this.openRunningInPlace()));
     effect(() => {
       const tab = this.tab();
       const query = {
@@ -137,7 +121,6 @@ export class SummaryBrowserComponent {
         search: {
           ...this.search(),
           ...this.scope(),
-          ...(this.runningId() ? { parentId: this.runningId()!, kinds: [SummaryKind.Sumaroon] } : {}),
           sort: this.sort(),
           isProfile: this.isProfile(),
           summarySearch: tab,
@@ -162,7 +145,7 @@ export class SummaryBrowserComponent {
 
   /** The card/row under viewport y; probes a little up and down so gaps and date dividers still resolve. */
   private summaryAt(clientY: number): ISummary | null {
-    const list = this.host.nativeElement.querySelector('app-summary-list, app-summaries-table, app-sumaroon-timeline');
+    const list = this.host.nativeElement.querySelector('app-summary-list, app-summaries-table');
     if (!list) return null;
     const rect = list.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
@@ -183,12 +166,11 @@ export class SummaryBrowserComponent {
   }
 
   onSort(sort: SortKey) {
-    // searchToParams drops the app-wide default sort, which isn't the default inside a running summary.
-    this.patchParams({ ...searchToParams({ ...this.search(), sort }), sort: sort === this.defaultSort() ? null : sort });
+    this.patchParams({ ...searchToParams({ ...this.search(), sort }), sort: sort === this.defaultSort ? null : sort });
   }
 
   setView(view: View) {
-    this.patchParams({ view: view === this.defaultView() ? null : view });
+    this.patchParams({ view: view === this.defaultView ? null : view });
   }
 
   setTab(index: number) {

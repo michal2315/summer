@@ -87,33 +87,7 @@
   }
 }
 
-// ---- running summary / sumaroon ----
-.running-strip {
-  all: unset;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: $accent;
-  padding: 4px 10px;
-  margin: -4px -4px 6px;
-  border-radius: $border-radius $border-radius 0 0;
-  background: $app-background;
-  border-bottom: 1px solid $input-color;
-  .parent-title {
-    font-weight: 700;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  &:hover {
-    background: $input-color;
-  }
-  &:focus-visible {
-    outline: 2px solid $accent;
-  }
-}
+// ---- running summary ----
 // A running summary reads as a stack of three cards: two offset "sheets" behind it, a grey banner on top.
 $sheet-1: #d6d6dc;
 $sheet-2: #e4e4e8;
@@ -192,6 +166,10 @@ $stack:
     font-weight: 700;
     background: $white;
     border: 1px solid $gray;
+  }
+  .d {
+    flex: none;
+    color: $dark-gray;
   }
   .t {
     overflow: hidden;

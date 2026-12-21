@@ -17,7 +17,7 @@ import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { z } from 'zod';
 import { Me } from '../auth/auth.guard';
 import { CurrentUser } from '../auth/identity-provider';
-import { ApiAccessStats, ApiBulkResult, ApiSummary, SummaryLengths } from '../common/api-types';
+import { ApiAccessStats, ApiBulkResult, ApiSummary, ApiTrashItem, SummaryLengths } from '../common/api-types';
 import { IdPipe, parse, zId } from '../common/validation';
 import { ExcelService } from './excel.service';
 import { UploadedFile as Upload } from './files.service';
@@ -81,6 +81,23 @@ export class SummariesController {
   @Get('access-stats')
   accessStats(@Me() me: CurrentUser, @Query() query: unknown): Promise<ApiAccessStats> {
     return this.summaries.accessStats(me, this.summaries.parseSearch(query));
+  }
+
+  /** The caller's trash: summaries they wrote or could edit, deleted in the last 30 days. */
+  @Get('trash')
+  trash(@Me() me: CurrentUser): Promise<ApiTrashItem[]> {
+    return this.summaries.trash(me);
+  }
+
+  /** One deleted summary, read-only, so it can be looked at before it is restored. */
+  @Get('trash/:id')
+  trashed(@Me() me: CurrentUser, @Param('id', IdPipe) id: string): Promise<ApiSummary> {
+    return this.summaries.trashed(me, id);
+  }
+
+  @Put('restore')
+  restore(@Me() me: CurrentUser, @Body() body: unknown): Promise<ApiSummary> {
+    return this.summaries.restore(me, bodyId(body));
   }
 
   /** `isMine` is a legacy path segment; access is decided server-side. */
@@ -161,6 +178,12 @@ export class SummariesController {
   @Post('download/word')
   async exportWord(@Me() me: CurrentUser, @Body() body: unknown): Promise<StreamableFile> {
     return new StreamableFile(await this.word.export(me, body), { type: DOCX_MIME, disposition: contentDisposition('summer.docx') });
+  }
+
+  /** Same selection as the Excel export, as the summaries themselves: the Pouch export fills a format with them. */
+  @Post('export/data')
+  exportData(@Me() me: CurrentUser, @Body() body: unknown): Promise<{ summaries: ApiSummary[]; capped: boolean }> {
+    return this.excel.exportSummaries(me, body);
   }
 
   @Post('upload/excel')

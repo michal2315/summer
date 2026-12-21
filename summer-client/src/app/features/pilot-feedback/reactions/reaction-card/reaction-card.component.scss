@@ -1,0 +1,115 @@
+@use 'tokens' as *;
+
+// Beside the round pilot buttons (RTL: bottom left), above the page, below dialogs.
+.card {
+  position: fixed;
+  left: 80px;
+  bottom: 20px;
+  z-index: 900;
+  width: 260px;
+  padding: 14px 16px 12px;
+  border-radius: 14px;
+  background: $white;
+  box-shadow: $shadow;
+  overflow: hidden;
+  animation: rise 0.25s ease-out;
+}
+
+.close {
+  all: unset;
+  cursor: pointer;
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  color: $gray;
+  font-size: 12px;
+  &:hover,
+  &:focus-visible {
+    color: $dark-blue;
+  }
+}
+
+.question {
+  font-weight: 600;
+  color: $dark-blue;
+  padding-left: 16px;
+  margin-bottom: 10px;
+}
+
+.faces {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+.face {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  transition:
+    transform $transition,
+    background $transition;
+  &:hover,
+  &:focus-visible {
+    background: $app-background;
+    transform: translateY(-3px) scale(1.06);
+  }
+}
+
+.face-label {
+  font-size: 12px;
+  color: $dark-gray;
+}
+
+// Time left before the card fades out (paused while hovered).
+.bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: $background;
+  transform-origin: left;
+  animation: drain linear forwards;
+}
+.card:hover .bar {
+  animation-play-state: paused;
+}
+
+.why {
+  resize: none;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.thanks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 600;
+  color: $dark-blue;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes drain {
+  to {
+    transform: scaleX(0);
+  }
+}

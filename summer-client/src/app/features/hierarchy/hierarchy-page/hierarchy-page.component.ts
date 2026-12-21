@@ -4,7 +4,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
-import { merge } from 'rxjs';
+import { map, merge } from 'rxjs';
 import { UserService } from '../../../core/auth/user.service';
 import { ISummarySearch } from '../../../shared/models';
 import { FolderService } from '../../../shared/services/folder.service';
@@ -87,7 +87,8 @@ export class HierarchyPageComponent {
   });
 
   constructor() {
-    merge(inject(FolderService).changed$, inject(SummaryService).removed$)
+    const summaries = inject(SummaryService);
+    merge(inject(FolderService).changed$, summaries.removed$, summaries.restored$.pipe(map(() => undefined)))
       .pipe(takeUntilDestroyed())
       .subscribe((removedId) => {
         // The open running summary / summary was deleted: show its folder instead.

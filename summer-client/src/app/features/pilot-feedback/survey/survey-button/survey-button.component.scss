@@ -1,0 +1,128 @@
+@use 'tokens' as *;
+
+// Stacked above the feedback button (.feedback-fab styles come from the feedback button's global sheet).
+.survey-fab {
+  bottom: 76px;
+  &.has-dot::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: $dark-blue;
+    border: 2px solid $white;
+  }
+}
+
+.survey {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-height: 65vh;
+  overflow: auto;
+  padding: 2px 4px;
+}
+
+.intro {
+  color: $dark-gray;
+}
+
+.done-note {
+  padding: 6px 10px;
+  border-radius: $border-radius;
+  background: $app-background;
+  color: $dark-gray;
+  font-size: 12px;
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: $border-radius;
+  border: 1px solid transparent;
+  transition: border-color $transition;
+  &.missing {
+    border-color: $error-color;
+    background: #fff7f6;
+  }
+}
+
+.q-text {
+  font-weight: 600;
+  color: $dark-blue;
+}
+
+.q-num {
+  color: $gray;
+}
+
+.required {
+  color: $error-color;
+}
+
+.q-hint {
+  color: $gray;
+  font-size: 12px;
+}
+
+.scale,
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  all: unset;
+  cursor: pointer;
+  box-sizing: border-box;
+  padding: 5px 12px;
+  border-radius: 16px;
+  border: 1px solid #d9d9d9;
+  color: $dark-blue;
+  font-size: 13px;
+  transition:
+    background $transition,
+    border-color $transition;
+  &:hover {
+    border-color: $gray;
+  }
+  &:focus-visible {
+    box-shadow: $focus-ring;
+  }
+  &.on {
+    background: $background;
+    border-color: transparent;
+    color: $white;
+  }
+  &.num {
+    min-width: 36px;
+    text-align: center;
+  }
+}
+
+.nps .pill.num {
+  min-width: 32px;
+  padding: 5px 0;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  color: $gray;
+  font-size: 11px;
+  max-width: 220px;
+  .nps + & {
+    max-width: 420px;
+  }
+}
+
+.footer-missing {
+  color: $error-color;
+  margin-inline-end: 12px;
+  font-size: 12px;
+}

@@ -1,7 +1,7 @@
 import { Harness, createHarness } from './harness';
 import { Lookups, createSummary, lookups, summaryPayload } from './fixtures';
 
-// Running summaries (תמצית רצף) and their sumaroons (תמציתוניות).
+// Running summaries (תמצית רצף) and their sumaroons (תמציתוניות): a link, a date and content, under /summary/:id/sumaroons.
 describe('running summaries and sumaroons', () => {
   let h: Harness;
   let l: Lookups;
@@ -18,96 +18,124 @@ describe('running summaries and sumaroons', () => {
 
   const running = (over: Record<string, unknown> = {}) =>
     summaryPayload(l, { kind: 'running', title: 'ספר 1 פרק 3', rangeStart: '2026-01-01', rangeEnd: '2026-01-31', labels: ['פרק 3'], ...over });
-  const sumaroon = (parentId: string, over: Record<string, unknown> = {}) =>
-    summaryPayload(l, { kind: 'sumaroon', parentId, title: 'פסקה', eventDate: '2026-01-15', permissions: [], link: 'https://example.org/p', ...over });
+  const sumaroon = (over: Record<string, unknown> = {}) => ({ date: '2026-01-15', link: 'https://example.org/p', content: '<p>פסקה ראשונה</p>', ...over });
+  const add = (username: string, runningId: string, over: Record<string, unknown> = {}) => h.as(username).post(`/summary/${runningId}/sumaroons`).send(sumaroon(over));
+  const list = (username: string, runningId: string, query = '') => h.as(username).get(`/summary/${runningId}/sumaroons${query}`);
+  const makeEditor = (runningId: string, username: string) =>
+    h.sql(`insert into summary_editors (summary_id, user_id) select $1, id from users where username = $2`, [runningId, username]);
 
   it('a running summary needs a date range; it starts with no sumaroons', async () => {
     expect((await createSummary(h, 'mgolan', running({ rangeStart: null }))).status).toBe(400);
     expect((await createSummary(h, 'mgolan', running({ rangeStart: '2026-02-01' }))).status).toBe(400);
     const { status, body } = await createSummary(h, 'mgolan', running());
     expect(status).toBe(201);
-    expect(body).toMatchObject({ kind: 'running', rangeStart: '2026-01-01', rangeEnd: '2026-01-31', sumaroonCount: 0 });
+    expect(body).toMatchObject({ kind: 'running', rangeStart: '2026-01-01', rangeEnd: '2026-01-31', sumaroonCount: 0, sumaroonPreview: [] });
+    expect((await list('mgolan', body._id)).body).toEqual([]);
   });
 
-  it('a sumaroon must be dated inside the range, use the same content type and stay out of folders', async () => {
+  it('summaries are no longer created as sumaroons', async () => {
     const parent = (await createSummary(h, 'mgolan', running())).body;
-    expect((await createSummary(h, 'mgolan', sumaroon(parent._id, { eventDate: '2026-02-01' }))).status).toBe(400);
-    expect((await createSummary(h, 'mgolan', sumaroon(parent._id, { eventDate: undefined }))).status).toBe(400);
-    expect((await createSummary(h, 'mgolan', sumaroon(parent._id, { contentType: l.type('lecture') }))).status).toBe(400);
-    const [folder] = await h.sql<{ id: string }>(`select id from folders where name = 'מדעי המחשב'`);
-    expect((await createSummary(h, 'mgolan', sumaroon(parent._id, { folderId: folder.id }))).status).toBe(400);
-    expect((await createSummary(h, 'mgolan', sumaroon(parent._id, { kind: 'summary' }))).status).toBe(400);
-
-    const { status, body } = await createSummary(h, 'mgolan', sumaroon(parent._id, { eventDate: '2026-01-31' }));
-    expect(status).toBe(201);
-    expect(body).toMatchObject({ kind: 'sumaroon', parentId: parent._id, link: 'https://example.org/p', parent: { _id: parent._id, labels: [{ name: 'פרק 3' }] } });
-    expect((await h.as('mgolan').get(`/summary/${parent._id}/false`)).body).toMatchObject({ sumaroonCount: 1, sumaroonPreview: [{ _id: body._id, title: 'פסקה' }] });
+    expect((await createSummary(h, 'mgolan', summaryPayload(l, { kind: 'sumaroon', parentId: parent._id, eventDate: '2026-01-15' }))).status).toBe(400);
   });
 
-  it("a sumaroon's parent must be a running summary", async () => {
+  it('a sumaroon is a date inside the range, a link and content', async () => {
+    const parent = (await createSummary(h, 'mgolan', running())).body;
+    await add('mgolan', parent._id, { date: '2026-02-01' }).expect(400);
+    await add('mgolan', parent._id, { date: '2025-12-31' }).expect(400);
+    await add('mgolan', parent._id, { date: undefined }).expect(400);
+    await add('mgolan', parent._id, { link: 'ftp://example.org' }).expect(400);
+    await add('mgolan', parent._id, { content: '<p> </p>' }).expect(400);
+
+    const created = (await add('mgolan', parent._id, { date: '2026-01-31', content: '<p>שלום<script>x</script></p>' }).expect(201)).body;
+    expect(created).toMatchObject({ runningSummaryId: parent._id, date: '2026-01-31', link: 'https://example.org/p', content: '<p>שלום</p>', user: { username: 'mgolan' } });
+    expect(created).not.toHaveProperty('title');
+    const noLink = (await add('mgolan', parent._id, { link: undefined, date: '2026-01-02' }).expect(201)).body;
+    expect(noLink.link).toBe('');
+
+    expect((await h.as('mgolan').get(`/summary/${parent._id}/false`)).body).toMatchObject({
+      sumaroonCount: 2,
+      sumaroonPreview: [
+        { _id: noLink._id, date: '2026-01-02', text: 'פסקה ראשונה' },
+        { _id: created._id, date: '2026-01-31', text: 'שלום' },
+      ],
+    });
+  });
+
+  it('a regular summary has no sumaroons', async () => {
     const plain = (await createSummary(h, 'mgolan', summaryPayload(l))).body;
-    expect((await createSummary(h, 'mgolan', sumaroon(plain._id))).status).toBe(400);
+    await add('mgolan', plain._id).expect(404);
+    await list('mgolan', plain._id).expect(404);
   });
 
-  it('anyone who can see the running summary may add a sumaroon', async () => {
+  it("only the running summary's editors add, edit and delete sumaroons; its viewers see them all", async () => {
     const parent = (await createSummary(h, 'mgolan', running())).body;
-    expect((await createSummary(h, 'dlevi', sumaroon(parent._id))).status).toBe(201);
-    // nmizrahi lacks cs-faculty, so the running summary is hidden from her.
-    expect((await createSummary(h, 'nmizrahi', sumaroon(parent._id))).status).toBe(400);
+    // dlevi can see it (cs-faculty) but is not an editor; nmizrahi cannot see it at all.
+    await add('dlevi', parent._id).expect(403);
+    await add('nmizrahi', parent._id).expect(404);
+    await list('nmizrahi', parent._id).expect(404);
+
+    const mine = (await add('mgolan', parent._id).expect(201)).body;
+    expect((await list('dlevi', parent._id).expect(200)).body.map((m: { _id: string }) => m._id)).toEqual([mine._id]);
+    await h.as('dlevi').put(`/summary/${parent._id}/sumaroons/${mine._id}`).send(sumaroon({ content: '<p>לא שלי</p>' })).expect(403);
+    await h.as('dlevi').delete(`/summary/${parent._id}/sumaroons/${mine._id}`).expect(403);
+
+    // Made an editor, dlevi may change any of its sumaroons.
+    await makeEditor(parent._id, 'dlevi');
+    const theirs = (await add('dlevi', parent._id, { date: '2026-01-20' }).expect(201)).body;
+    const edited = (await h.as('dlevi').put(`/summary/${parent._id}/sumaroons/${mine._id}`).send(sumaroon({ content: '<p>נערך</p>', link: '' })).expect(200)).body;
+    expect(edited).toMatchObject({ _id: mine._id, content: '<p>נערך</p>', link: '', user: { username: 'mgolan' } });
+    await h.as('mgolan').delete(`/summary/${parent._id}/sumaroons/${theirs._id}`).expect(200);
+    await h.as('mgolan').delete(`/summary/${parent._id}/sumaroons/${theirs._id}`).expect(404);
+
+    // A sumaroon is reached only through its own running summary.
+    const other = (await createSummary(h, 'mgolan', running())).body;
+    await h.as('mgolan').put(`/summary/${other._id}/sumaroons/${mine._id}`).send(sumaroon()).expect(404);
   });
 
-  it("a sumaroon requires its running summary's permissions plus its own", async () => {
-    const parent = (await createSummary(h, 'mgolan', running())).body;
-    const open = (await createSummary(h, 'mgolan', sumaroon(parent._id, { title: 'ללא הרשאות נוספות' }))).body;
-    const extra = (await createSummary(h, 'mgolan', sumaroon(parent._id, { title: 'שנה א׳ בלבד', permissions: [l.perm('year-1')] }))).body;
-
-    // efriedman: cs-faculty only → sees the running summary and the open sumaroon, not the year-1 one.
-    await h.as('efriedman').get(`/summary/${open._id}/false`).expect(200);
-    await h.as('efriedman').get(`/summary/${extra._id}/false`).expect(404);
-    await h.as('dlevi').get(`/summary/${extra._id}/false`).expect(200);
-    expect((await h.as('efriedman').get(`/summary/${parent._id}/false`)).body.sumaroonCount).toBe(1);
-    expect((await h.as('dlevi').get(`/summary/${parent._id}/false`)).body.sumaroonCount).toBe(2);
-
-    // A running summary limited to math hides even its unrestricted sumaroons from non-math users.
+  it("a sumaroon is visible exactly when its running summary is", async () => {
     const math = (await createSummary(h, 'mgolan', running({ permissions: [l.perm('math-faculty')] }))).body;
-    const child = (await createSummary(h, 'mgolan', sumaroon(math._id))).body;
-    await h.as('dlevi').get(`/summary/${child._id}/false`).expect(404);
-    await h.as('yavraham').get(`/summary/${child._id}/false`).expect(200);
+    await add('mgolan', math._id).expect(201);
+    await list('dlevi', math._id).expect(404);
+    expect((await list('yavraham', math._id).expect(200)).body).toHaveLength(1);
   });
 
-  it('lists a running summary’s sumaroons by event date or creation date; its labels find it, not its sumaroons', async () => {
-    const parent = (await createSummary(h, 'mgolan', running({ labels: ['תווית-רצף-ייחודית'] }))).body;
-    const late = (await createSummary(h, 'mgolan', sumaroon(parent._id, { title: 'ראשון שנכתב', eventDate: '2026-01-20' }))).body;
-    const early = (await createSummary(h, 'mgolan', sumaroon(parent._id, { title: 'שני שנכתב', eventDate: '2026-01-05' }))).body;
-
-    const byEvent = await search('mgolan', `parentId=${parent._id}&sort=eventDate`);
-    expect(byEvent.summaries.map((s: { _id: string }) => s._id)).toEqual([early._id, late._id]);
-    const byCreation = await search('mgolan', `parentId=${parent._id}&sort=creationDate`);
-    expect(byCreation.summaries.map((s: { _id: string }) => s._id)).toEqual([late._id, early._id]);
-
-    // The labels filter and label text search both look at a summary's own labels only.
-    const ids = (r: { summaries: { _id: string }[] }) => r.summaries.map((s) => s._id);
-    expect(ids(await search('mgolan', `labels=${encodeURIComponent('תווית-רצף-ייחודית')}`))).toEqual([parent._id]);
-    expect(ids(await search('mgolan', `text=${encodeURIComponent('תווית-רצף')}&searchTypes=LABEL`))).toEqual([parent._id]);
-  });
-
-  it('kind and parent are fixed; a running summary with sumaroons keeps its content type and must still cover them', async () => {
+  it('lists sumaroons by date, filters them by text, and search finds the running summary by their content', async () => {
     const parent = (await createSummary(h, 'mgolan', running())).body;
-    await createSummary(h, 'mgolan', sumaroon(parent._id, { eventDate: '2026-01-20' }));
+    const late = (await add('mgolan', parent._id, { date: '2026-01-20', content: '<p>מילה-ייחודית-לתמציתונית</p>' }).expect(201)).body;
+    const early = (await add('mgolan', parent._id, { date: '2026-01-05', content: '<p>אחרת</p>' }).expect(201)).body;
+
+    const ids = (r: { _id: string }[]) => r.map((m) => m._id);
+    expect(ids((await list('mgolan', parent._id)).body)).toEqual([early._id, late._id]);
+    expect(ids((await list('mgolan', parent._id, '?order=desc')).body)).toEqual([late._id, early._id]);
+    expect(ids((await list('mgolan', parent._id, `?text=${encodeURIComponent('ייחודית')}`)).body)).toEqual([late._id]);
+
+    const found = await search('mgolan', `text=${encodeURIComponent('מילה-ייחודית-לתמציתונית')}`);
+    expect(found.summaries.map((s: { _id: string }) => s._id)).toEqual([parent._id]);
+  });
+
+  it('a running summary must keep covering its sumaroons; its kind is fixed', async () => {
+    const parent = (await createSummary(h, 'mgolan', running())).body;
+    await add('mgolan', parent._id, { date: '2026-01-20' }).expect(201);
 
     expect((await update('mgolan', { ...running(), id: parent._id, kind: 'summary', rangeStart: null, rangeEnd: null })).status).toBe(400);
-    expect((await update('mgolan', { ...running({ contentType: l.type('lecture') }), id: parent._id })).status).toBe(400);
     expect((await update('mgolan', { ...running({ rangeEnd: '2026-01-10' }), id: parent._id })).status).toBe(400);
+    // The database refuses it too.
+    await expect(h.sql(`update summaries set range_end = '2026-01-10' where id = $1`, [parent._id])).rejects.toThrow(/outside its range/);
     expect((await update('mgolan', { ...running({ rangeEnd: '2026-03-31', title: 'טווח מורחב' }), id: parent._id })).status).toBe(200);
   });
 
-  it('deleting a running summary deletes its sumaroons, including ones other people wrote', async () => {
+  it('deleting a running summary deletes its sumaroons', async () => {
     const parent = (await createSummary(h, 'mgolan', running())).body;
-    const mine = (await createSummary(h, 'mgolan', sumaroon(parent._id))).body;
-    const theirs = (await createSummary(h, 'dlevi', sumaroon(parent._id))).body;
+    await add('mgolan', parent._id).expect(201);
     await h.as('mgolan').delete('/summary').send({ id: parent._id }).expect(200);
-    await h.as('mgolan').get(`/summary/${mine._id}/false`).expect(404);
-    await h.as('dlevi').get(`/summary/${theirs._id}/false`).expect(404);
+    expect(await h.sql(`select 1 from sumaroons where running_summary_id = $1`, [parent._id])).toHaveLength(0);
+  });
+
+  it('an export of a running summary includes its sumaroons', async () => {
+    const parent = (await createSummary(h, 'mgolan', running({ title: 'רצף לייצוא' }))).body;
+    await add('mgolan', parent._id, { date: '2026-01-07', content: '<p>תוכן לייצוא</p>' }).expect(201);
+    const data = (await h.as('mgolan').post('/summary/export/data').send({ summariesId: [parent._id] }).expect(201)).body;
+    expect(data.summaries[0].sumaroons).toMatchObject([{ date: '2026-01-07', content: '<p>תוכן לייצוא</p>' }]);
   });
 
   it('the seed includes a running summary with three sumaroons', async () => {

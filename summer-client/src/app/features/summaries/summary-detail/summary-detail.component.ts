@@ -156,11 +156,6 @@ export class SummaryDetailComponent {
     this.service.downloadAttachment(this.summaryId(), file).subscribe();
   }
 
-  /** A sumaroon's running summary has its own page. */
-  openParent(id: string) {
-    this.router.navigate(['/running', id]);
-  }
-
   /** Full screen keeps the list's query params so "back" restores them. */
   openFullScreen(link: string[]) {
     this.router.navigate(link, { queryParams: { ...this.route.snapshot.queryParams, summaryId: null } });

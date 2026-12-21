@@ -237,60 +237,41 @@ $move: 0.16s ease-out;
   margin-top: 14px;
 }
 
-.steps {
-  font-size: 12px;
-  color: $gray;
-}
-
-.spacer {
+.progress {
   flex: 1;
+  height: 4px;
+  min-width: 40px;
+  border-radius: 999px;
+  background: $background-soft;
+  overflow: hidden;
 }
 
-// ---- what's-new nudge
+.progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: $background;
+  transition: width 0.3s ease-out;
+}
 
-.nudge {
-  position: fixed;
-  z-index: 1040;
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
+// "You are now in …": the page changed since the last step.
+.arrive {
   display: flex;
   align-items: center;
-  gap: 10px;
-  max-width: calc(100vw - 24px);
-  padding: 8px 10px 8px 8px;
-  padding-inline-start: 14px;
-  border-radius: $radius-md;
-  background: $white;
-  border: 1px solid $border-color;
-  box-shadow: $shadow;
-  font-size: 13.5px;
-  animation: rise 0.18s ease-out;
-
-  .close {
-    margin: 0;
-  }
-}
-
-.dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: $background;
-}
-
-.nudge-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: $dark-gray;
-}
-
-.nudge-title {
+  gap: 6px;
+  width: fit-content;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba($success-color, 0.12);
+  font-size: 12.5px;
   font-weight: 700;
-  color: $dark-blue;
+  color: color-mix(in srgb, $success-color 55%, $dark-blue);
+  animation: arrive 0.35s ease-out;
+}
+
+.do.ok {
+  color: color-mix(in srgb, $success-color 60%, $dark-blue);
 }
 
 @keyframes ring {
@@ -309,14 +290,14 @@ $move: 0.16s ease-out;
     box-shadow: 0 0 0 9px rgba($primary-pink, 0);
   }
 }
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
 @keyframes fade {
   from {
     opacity: 0;
-  }
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 6px);
   }
 }

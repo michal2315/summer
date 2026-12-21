@@ -1,7 +1,7 @@
 // The parts of summer-server's response shapes (src/common/api-types.ts and friends) that the MCP reads.
 // Mongo-era names (`_id`, `creationDate`, `user`) are the API's, not ours.
 
-export type SummaryKind = 'summary' | 'running' | 'sumaroon';
+export type SummaryKind = 'summary' | 'running';
 
 export interface UserRef {
   _id: string;
@@ -65,12 +65,24 @@ export interface ApiSummary {
   canEdit: boolean;
   timelineTitle?: string;
   kind: SummaryKind;
-  parentId?: string;
-  parent?: { _id: string; title: string; rangeStart: string; rangeEnd: string };
-  link?: string;
   rangeStart?: string;
   rangeEnd?: string;
   sumaroonCount?: number;
+}
+
+/** An entry of a running summary (GET /summary/:id/sumaroons). */
+export interface ApiSumaroon {
+  _id: string;
+  runningSummaryId: string;
+  /** yyyy-MM-dd, inside the running summary's range */
+  date: string;
+  /** '' = none */
+  link: string;
+  /** HTML */
+  content: string;
+  user: UserRef;
+  creationDate: string;
+  modifyDate: string;
 }
 
 export interface SummaryLengths {

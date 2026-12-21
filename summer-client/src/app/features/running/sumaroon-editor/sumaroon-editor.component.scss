@@ -1,0 +1,39 @@
+@use 'tokens' as *;
+
+:host {
+  display: block;
+}
+
+.editor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  background: $white;
+  border: 1px solid $border-color;
+  border-radius: $border-radius;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.07);
+  nz-form-item {
+    margin-bottom: 8px;
+  }
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  .link {
+    flex: 1;
+    min-width: 200px;
+  }
+}
+
+.quill.invalid ::ng-deep .ql-container {
+  border-color: $error-color;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

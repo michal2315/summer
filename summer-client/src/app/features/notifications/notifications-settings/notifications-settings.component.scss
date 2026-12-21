@@ -11,6 +11,10 @@
 // Collapsed: a thin strip at the side, and the feed grows into the room it leaves.
 .layout.collapsed { grid-template-columns: 32px minmax(0, 1fr); }
 .layout.collapsed .main-inner { max-width: 1400px; }
+// A summary opened (from the feed or the bell) gets the whole width; the panel waits hidden, as it was.
+.layout.reading { grid-template-columns: minmax(0, 1fr); }
+.layout.reading > .panel { display: none; }
+.layout.reading .main-inner { max-width: 1400px; }
 .panel.slim { all: unset; box-sizing: border-box; height: calc(100% - 20px); margin: 10px 10px 10px 0; display: flex; justify-content: center; padding-top: 14px; background: $white; border-radius: 12px; box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08); color: $gray; cursor: pointer; }
 .panel.slim:hover { color: $black; background: $surface-subtle; }
 .panel.slim:focus-visible { box-shadow: $focus-ring; }
@@ -23,28 +27,27 @@
 
 .panel-header { display: flex; align-items: center; gap: 8px; }
 .panel-title { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; }
-.intro { margin: 0; font-size: 12px; }
 .filter { border-radius: 20px; }
 
-.mail-prefs { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; background: $surface-subtle; border-radius: 10px; }
-.mail-title { display: flex; align-items: center; gap: 8px; font-weight: 700; }
-.mail-address { font-weight: 400; font-size: 13px; color: $dark-gray; }
-.mail-warning { display: flex; align-items: center; gap: 6px; font-size: 13px; color: $dark-gray; }
-.mail-warning [nz-icon] { color: $warning-color; }
-.pref { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; cursor: pointer; }
-.pref nz-switch { margin-top: 2px; flex-shrink: 0; }
+// E-mail: one quiet line.
+.mail-prefs { display: flex; align-items: center; gap: 14px; padding: 6px 10px; background: $surface-subtle; border-radius: 8px; font-size: 13px; }
+.mail-title { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; margin-inline-end: auto; }
+.mail-title .warn { color: $warning-color; }
+.pref { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: $dark-gray; cursor: pointer; }
+.pref nz-switch { flex-shrink: 0; }
 
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.item { display: flex; align-items: flex-start; gap: 4px; padding: 8px; border-radius: 8px; border-bottom: 1px solid #f3f3f3; }
+.item { display: flex; align-items: center; gap: 6px; padding: 7px 8px; border-radius: 8px; }
+.item + .item { border-top: 1px solid #f3f3f3; }
 .item:hover { background: $surface-subtle; }
 .item.picked { background: $background-soft; box-shadow: inset -3px 0 0 $primary-orange; }
-.text { all: unset; box-sizing: border-box; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; cursor: pointer; }
+.text { all: unset; box-sizing: border-box; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
 .text:focus-visible { box-shadow: $focus-ring; border-radius: 6px; }
-.rule-name { font-weight: 700; }
-.desc { font-size: 12px; color: #666; }
-.channels { display: flex; flex-wrap: wrap; gap: 4px; }
-.channels nz-tag { margin: 0; }
-.item.paused .text { opacity: 0.6; }
+.rule-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 600; }
+.name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desc { font-size: 12px; color: $gray; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.state { color: $dark-gray; }
+.item.paused .text { opacity: 0.55; }
 .row-actions { display: flex; flex-shrink: 0; }
 .sentinel { height: 1px; }
 
@@ -56,14 +59,13 @@
   .panel { margin-inline-end: 10px; margin-bottom: 0; }
 }
 
-.add-alert { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: $surface-subtle; border-radius: 10px; }
-.add-title { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .add-select { width: 100%; }
 .add-option { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .add-name { flex-shrink: 0; }
 .add-desc { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: $gray; }
 .fav { color: $star; }
-.list-title { display: flex; align-items: center; gap: 6px; font-weight: 700; margin-top: 4px; }
+.list-title { display: flex; align-items: center; gap: 6px; font-weight: 700; margin-top: 2px; }
+.help { color: $gray; font-size: 13px; cursor: help; }
 .count { font-weight: 400; font-size: 12px; color: $gray; }
 .kind { color: $gray; }
 .row-actions { align-items: center; gap: 2px; }
@@ -76,6 +78,5 @@
 .tab:focus-visible { box-shadow: $focus-ring; }
 .tab-count { min-width: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; line-height: 18px; text-align: center; color: $dark-gray; background: $border-color; }
 .tab.active .tab-count { color: $white; background: $primary-orange; }
-.owner { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #9e1068; }
-.channel-pop { display: flex; flex-direction: column; gap: 6px; }
-.channel-pop label { margin: 0; }
+.owner { flex-shrink: 0; display: inline-flex; align-items: center; font-size: 12px; font-weight: 400; color: #9e1068; }
+::ng-deep .alert-menu .danger { color: $error-color; }

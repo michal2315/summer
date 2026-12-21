@@ -11,8 +11,9 @@ import { NzPopoverModule } from 'ng-zorro-antd/popover';
 import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
 import { UserService } from '../../../core/auth/user.service';
 import { SUMMARY_COLORS } from '../../../shared/models/colors';
-import { IBulkResult, IContentType } from '../../../shared/models';
+import { IBulkResult, IContentType, IPouchFormat } from '../../../shared/models';
 import { ContentTypeService } from '../../../shared/services/content-type.service';
+import { DeleteConfirmService } from '../../../shared/services/delete-confirm.service';
 import { SummaryService } from '../../../shared/services/summary.service';
 import { BulkFolderData, BulkFolderModalComponent } from '../bulk-folder-modal/bulk-folder-modal.component';
 import { BulkLabelsData, BulkLabelsModalComponent } from '../bulk-labels-modal/bulk-labels-modal.component';
@@ -22,6 +23,8 @@ import { UploadExcelData, UploadExcelWizardComponent } from '../excel/upload-exc
 import { SummaryActionsService } from '../summary-actions.service';
 import { ExportWordData, ExportWordModalComponent } from '../word/export-word-modal/export-word-modal.component';
 import { SummaryListStore } from '../summary-list.store';
+import { PouchLauncher } from '../../pouch/pouch-launcher.service';
+import { PouchService } from '../../../shared/services/pouch.service';
 
 /**
  * Toolbar over a summaries list (spec "export-buttons-row"). Outside selection mode: "select", plus (on the feed) one
@@ -44,12 +47,21 @@ export class SummaryActionsBarComponent {
   private readonly summaries = inject(SummaryService);
   private readonly users = inject(UserService);
   private readonly modal = inject(NzModalService);
+  private readonly deleteConfirm = inject(DeleteConfirmService);
   private readonly message = inject(NzMessageService);
 
   /** Show Excel template download + upload (feed only). */
   readonly excelActions = input(false);
 
   readonly exporting = signal(false);
+
+  readonly pouchLauncher = inject(PouchLauncher);
+  private readonly pouch = inject(PouchService);
+  readonly pouchFormats = computed(() => this.pouch.list() ?? []);
+
+  constructor() {
+    if (this.pouchLauncher.enabled) this.pouch.ensureLoaded();
+  }
 
   downloadTemplate(t: IContentType) {
     const fieldNames = targetsFor(t, this.contentTypes.fieldsById()).map((f) => f.label);
@@ -80,10 +92,10 @@ export class SummaryActionsBarComponent {
 
   /**
    * What each bulk edit applies to: only summaries the user may edit — except adding to folders, which only adds a
-   * pointer, so any summary you see may go in (but a sumaroon or a draft never sits in a folder). To-draft and delete
+   * pointer, so any summary you see may go in (but a draft never sits in a folder). To-draft and delete
    * touch only your own summaries.
    */
-  readonly folderScope = computed(() => bulkScope(this.store.selectedRows(), { editOnly: false, sumaroons: false, drafts: false }));
+  readonly folderScope = computed(() => bulkScope(this.store.selectedRows(), { editOnly: false, drafts: false }));
   readonly labelsScope = computed(() => bulkScope(this.store.selectedRows()));
   readonly mineIds = computed(() => this.store.selectedRows().filter((r) => r.summary?.user?._id === this.users.userId()).map((r) => r.id));
   readonly draftIds = computed(() => this.store.selectedRows().filter((r) => r.summary?.user?._id === this.users.userId() && !r.summary.isDraft).map((r) => r.id));
@@ -122,16 +134,14 @@ export class SummaryActionsBarComponent {
     });
   }
 
-  deleteMine() {
+  async deleteMine() {
     const ids = this.mineIds();
-    this.confirm({
+    const result = await this.deleteConfirm.confirm({
       title: `למחוק ${ids.length} תמציות?`,
-      content: this.onlyMineNote(ids.length, 'התמציות יימחקו לצמיתות; תמצית רצף נמחקת יחד עם התמציתוניות שלה.'),
-      ok: 'מחיקה',
-      danger: true,
-      call: () => this.summaries.bulkDelete(ids),
-      done: 'תמציות נמחקו',
+      content: this.onlyMineNote(ids.length, 'הן יעברו ל"נמחקו" בפרופיל שלך, ואפשר יהיה לשחזר אותן במשך 30 יום. תמצית רצף עוברת יחד עם התמציתוניות שלה.'),
+      run: () => this.summaries.bulkDelete(ids),
     });
+    if (result) this.done(result, 'תמציות נמחקו. אפשר לשחזר אותן מ"נמחקו" בפרופיל');
   }
 
   /** "Only yours" spelled out when the selection holds summaries of others. */
@@ -204,5 +214,15 @@ export class SummaryActionsBarComponent {
       nzFooter: null,
       nzWidth: 560,
     });
+  }
+
+  /** Export in a personal format: the selection, or (nothing selected) every result of the current search. */
+  exportPouch(format: IPouchFormat) {
+    this.pouchLauncher.export({ format, selectedIds: [...this.store.selected()], search: this.store.currentQuery()?.search }).subscribe();
+  }
+
+  /** Make a new format, then export with it. */
+  newPouch() {
+    this.pouchLauncher.edit().subscribe((f) => f && this.exportPouch(f));
   }
 }

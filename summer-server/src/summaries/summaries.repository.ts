@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { SQL, SQLWrapper, and, asc, eq, exists, gte, inArray, lte, not, notInArray, or, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import { SQL, SQLWrapper, and, asc, eq, exists, gte, inArray, isNull, lte, not, notInArray, or, sql } from 'drizzle-orm';
 import { CurrentUser } from '../auth/identity-provider';
 import { Capsule, CapsuleLookup, NO_CAPSULES, capsuleTokenId, isCapsuleToken, wordsOf } from '../capsules/capsule';
-import { idsWhere, textLike, textWholeWord, uuidArray } from '../common/sql';
+import { idsWhere, textLike, textRegex, textWholeWord, uuidArray } from '../common/sql';
 import { dayRange } from '../common/time';
 import { DatabaseService } from '../database/database.service';
 import {
@@ -19,14 +20,15 @@ import {
   summaryLabels,
   summaryPermissions,
   summarySeen,
+  sumaroons,
   summaryTaggedPermissions,
   summaryTaggedUsers,
   userFavSummaries,
   users,
 } from '../database/schema';
 import { folderEditable, folderVisible } from '../folders/folder.access';
-import { summaryEditable, summaryVisible } from './summary.access';
-import { Bucket, CATALOG_FIELD, QueryCondition, QueryGroup, QueryTerm, SummarySearch, TEXT_FIELDS, TermField, TextField, colorValue, parseQuery } from './summary-search';
+import { TRASH_DAYS, summaryEditable, summaryRestorable, summaryVisible } from './summary.access';
+import { Bucket, CATALOG_FIELD, QueryCondition, QueryGroup, QueryTerm, SummarySearch, TEXT_FIELDS, TermField, TextField, colorValue, colorsMatching, parseQuery } from './summary-search';
 
 type ValueTermField = Extract<TermField, 'author' | 'type' | 'color'>;
 const isValueField = (f: TermField | undefined): f is ValueTermField => f === 'author' || f === 'type' || f === 'color';
@@ -119,8 +121,8 @@ export class SummariesRepository {
     const termMatch = (t: QueryTerm): SQL | undefined => {
       const capsule = t.capsule ? capsules.byName(t.term) : undefined;
       if (capsule) return t.neg ? notTrue(this.capsuleMatch(capsule, textFields)) : this.capsuleMatch(capsule, textFields);
-      if (isValueField(t.field)) return t.neg ? notTrue(this.valueMatch(t.field, t.term)) : this.valueMatch(t.field, t.term);
-      const match = this.textMatch(t.term, t.field ? [t.field] : textFields, t.exact);
+      if (isValueField(t.field)) return t.neg ? notTrue(this.valueMatch(t.field, t.term, t.regex)) : this.valueMatch(t.field, t.term, t.regex);
+      const match = this.textMatch(t.term, t.field ? [t.field] : textFields, t.regex ? 'regex' : t.exact ? 'word' : 'contains');
       return match && t.neg ? not(match) : match;
     };
     const anyGroup = query.groups.map((g) => {
@@ -129,7 +131,7 @@ export class SummariesRepository {
       const rest: (SQL | undefined)[] = [];
       for (const t of g) {
         if (!isValueField(t.field) || t.neg) rest.push(termMatch(t));
-        else byField.set(t.field, [...(byField.get(t.field) ?? []), this.valueMatch(t.field, t.term)]);
+        else byField.set(t.field, [...(byField.get(t.field) ?? []), this.valueMatch(t.field, t.term, t.regex)]);
       }
       return and(...rest, ...[...byField.values()].map((list) => or(...list)));
     });
@@ -153,9 +155,8 @@ export class SummariesRepository {
         ),
       );
     if (f.folders.length) conds.push(this.inFolders(f.folders));
-    if (f.noFolder) conds.push(sql`not exists (select 1 from ${folderSummaries} fs where fs.summary_id = coalesce("summaries"."parent_id", "summaries"."id"))`);
+    if (f.noFolder) conds.push(sql`not exists (select 1 from ${folderSummaries} fs where fs.summary_id = "summaries"."id")`);
     if (f.kinds.length) conds.push(inArray(summaries.kind, f.kinds));
-    if (f.parentId) conds.push(eq(summaries.parentId, f.parentId));
     const eventRange = f.dates.length === 2 ? dayRange(f.dates[0], f.dates[1], timeZone) : null;
     if (eventRange) conds.push(and(gte(summaries.eventDate, eventRange[0]), lte(summaries.eventDate, eventRange[1]))!);
     const createdRange = f.createdDates.length === 2 ? dayRange(f.createdDates[0], f.createdDates[1], timeZone) : null;
@@ -163,29 +164,60 @@ export class SummariesRepository {
     return conds;
   }
 
-  /** `@user`, `:type:` or `:color:` from the search text: username or full name / content type name or display name / palette color. */
-  private valueMatch(field: ValueTermField, value: string): SQL {
+  /**
+   * `@user`, `:type:` or `:color:` from the search text: username or full name / content type name or display name /
+   * palette color. With `regex`, the value is a pattern that any of those names may match.
+   */
+  private valueMatch(field: ValueTermField, value: string, regex = false): SQL {
     if (field === 'author')
-      return inArray(summaries.createdBy, this.db.select({ id: users.id }).from(users).where(or(eq(sql`lower(${users.username})`, value.toLowerCase()), eq(users.fullName, value))));
+      return inArray(
+        summaries.createdBy,
+        this.db
+          .select({ id: users.id })
+          .from(users)
+          .where(regex ? or(textRegex(users.username, value), textRegex(users.fullName, value)) : or(eq(sql`lower(${users.username})`, value.toLowerCase()), eq(users.fullName, value))),
+      );
     if (field === 'type')
       return inArray(
         summaries.contentTypeId,
         this.db
           .select({ id: contentTypes.id })
           .from(contentTypes)
-          .where(or(eq(sql`lower(${contentTypes.name})`, value.toLowerCase()), eq(contentTypes.displayName, value))),
+          .where(
+            regex
+              ? or(textRegex(contentTypes.name, value), textRegex(contentTypes.displayName, value))
+              : or(eq(sql`lower(${contentTypes.name})`, value.toLowerCase()), eq(contentTypes.displayName, value)),
+          ),
       );
+    if (regex) {
+      const colors = colorsMatching(value);
+      return colors.length ? inArray(summaries.color, colors) : sql`false`;
+    }
     const color = colorValue(value);
     return color ? eq(summaries.color, color) : sql`false`;
   }
 
-  /** `term` appears (case-insensitive substring; with `exact`, as whole words) in any of `fields`; undefined when no field applies. */
-  private textMatch(term: string, fields: readonly TextField[], exact = false): SQL | undefined {
-    const like = (col: SQLWrapper) => (exact ? textWholeWord(col, term) : textLike(col, term));
+  /**
+   * `term` appears in any of `fields`; undefined when no field applies. `contains`: a case-insensitive substring;
+   * `word`: as whole words; `regex`: `term` is a search regex (common/sql.ts pgRegex).
+   */
+  private textMatch(term: string, fields: readonly TextField[], mode: 'contains' | 'word' | 'regex' = 'contains'): SQL | undefined {
+    const like = (col: SQLWrapper) => (mode === 'regex' ? textRegex(col, term) : mode === 'word' ? textWholeWord(col, term) : textLike(col, term));
     const anyOf: SQL[] = [];
     const has = (f: TextField) => fields.includes('text') || fields.includes(f);
     if (has('title')) anyOf.push(like(summaries.title));
-    if (has('content')) anyOf.push(like(summaries.contentText));
+    if (has('content')) {
+      anyOf.push(like(summaries.contentText));
+      // A running summary's sumaroons are part of its content.
+      anyOf.push(
+        exists(
+          this.db
+            .select({ x: sql`1` })
+            .from(sumaroons)
+            .where(and(eq(sumaroons.runningSummaryId, summaries.id), like(sumaroons.contentText))),
+        ),
+      );
+    }
     if (has('notes')) anyOf.push(like(summaries.notesText));
     if (has('labels'))
       anyOf.push(
@@ -225,13 +257,12 @@ export class SummariesRepository {
     return and(...must, ...wordsOf(c, 'mustNot').map((w) => notTrue(match(w))), must.length ? undefined : or(...optional))!;
   }
 
-  /** Advanced search tree → SQL. Empty conditions (no words, values or dates) and empty groups are ignored. */
   /**
-   * Placed in one of `folderIds` or anywhere below them; a sumaroon counts as wherever its running summary is. Folders
-   * do not restrict their items, so this does not check the folders' own visibility (the summary's is checked as usual).
+   * Placed in one of `folderIds` or anywhere below them. Folders do not restrict their items, so this does not check
+   * the folders' own visibility (the summary's is checked as usual).
    */
   private inFolders(folderIds: string[]): SQL {
-    return sql`exists (select 1 from ${folderSummaries} fs where fs.summary_id = coalesce("summaries"."parent_id", "summaries"."id") and fs.folder_id in (
+    return sql`exists (select 1 from ${folderSummaries} fs where fs.summary_id = "summaries"."id" and fs.folder_id in (
       with recursive sub(id) as (
         select unnest(${uuidArray(folderIds)})
         union
@@ -240,6 +271,7 @@ export class SummariesRepository {
       select id from sub))`;
   }
 
+  /** Advanced search tree → SQL. Empty conditions (no words, values or dates) and empty groups are ignored. */
   private queryGroup(g: QueryGroup, timeZone: string, capsules: CapsuleLookup): SQL | undefined {
     const parts = g.children
       .map((c) => (c.type === 'group' ? this.queryGroup(c, timeZone, capsules) : this.queryCondition(c, timeZone, capsules)))
@@ -262,6 +294,10 @@ export class SummariesRepository {
       case 'labels': {
         // A capsule counts as one word; one that no longer exists matches nothing.
         const fields = [c.field as TextField];
+        if (c.op === 'regex') {
+          const patterns = c.words.filter(Boolean).map((w) => this.textMatch(w, fields, 'regex')!);
+          return patterns.length ? or(...patterns) : undefined;
+        }
         const matches = c.words.filter(Boolean).map((w) => {
           if (!isCapsuleToken(w)) return this.textMatch(w, fields)!;
           const capsule = capsules.byId(capsuleTokenId(w));
@@ -323,6 +359,10 @@ export class SummariesRepository {
         if (c.op === 'any') return has(or(...matches)!);
         if (c.op === 'none') return has(notTrue(or(...matches)!));
         return has(and(...matches)!);
+      }
+      case 'regex': {
+        const patterns = c.words.filter(Boolean).map((w) => textRegex(v, w));
+        return patterns.length ? has(or(...patterns)!) : undefined;
       }
       case 'eq':
       case 'gt':
@@ -418,12 +458,12 @@ export class SummariesRepository {
 
   /**
    * All published summaries within `scope`, visible or not; those matching `search` (scope included) the caller can't
-   * see, and per permission they lack how many of the hidden ones require it (a sumaroon also requires its running summary's).
+   * see, and per permission they lack how many of the hidden ones require it.
    */
   async accessStats(me: CurrentUser, scope: SQL[], search: SQL[]) {
-    const published = eq(summaries.isDraft, false);
+    const published = and(eq(summaries.isDraft, false), isNull(summaries.deletedAt))!;
     const hiddenWhere = and(published, not(this.visible(me)), ...search)!;
-    const hidden = this.db.select({ id: summaries.id, parentId: summaries.parentId }).from(summaries).where(hiddenWhere);
+    const hidden = this.db.select({ id: summaries.id }).from(summaries).where(hiddenWhere);
     const [total, hiddenCount, missing] = await Promise.all([
       this.count(and(published, ...scope)!),
       this.count(hiddenWhere),
@@ -432,7 +472,7 @@ export class SummariesRepository {
           sql`with hidden as (${hidden}),
             missing as (
               select h.id, array_agg(distinct sp.permission_id) perms
-              from hidden h join summary_permissions sp on sp.summary_id = h.id or sp.summary_id = h.parent_id
+              from hidden h join summary_permissions sp on sp.summary_id = h.id
               where sp.permission_id <> all(${uuidArray(me.permissionIds)})
               group by h.id
             )
@@ -480,69 +520,6 @@ export class SummariesRepository {
     });
     const byId = new Map(rows.map((r) => [r.id, r]));
     return ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
-  }
-
-  /** Running-summary header data shown on each of its sumaroons. */
-  async parents(ids: string[]) {
-    if (!ids.length) return [];
-    return this.db.query.summaries.findMany({
-      where: (s, { inArray }) => inArray(s.id, ids),
-      columns: { id: true, title: true, rangeStart: true, rangeEnd: true },
-      with: {
-        permissions: { with: { permission: true } },
-        labels: { orderBy: (l, { asc }) => [asc(l.position)], with: { label: { columns: { name: true } } } },
-      },
-    });
-  }
-
-  /** running summary id → number of its published sumaroons passing `visible`. */
-  async sumaroonCounts(parentIds: string[], visible: SQL): Promise<Map<string, number>> {
-    if (!parentIds.length) return new Map();
-    const rows = await this.db
-      .select({ parentId: summaries.parentId, n: sql<number>`count(*)::int` })
-      .from(summaries)
-      .where(and(inArray(summaries.parentId, parentIds), eq(summaries.isDraft, false), visible))
-      .groupBy(summaries.parentId);
-    return new Map(rows.map((r) => [r.parentId!, r.n]));
-  }
-
-  /** running summary id → its first `n` published sumaroons passing `visible`, by event date. */
-  async sumaroonPreviews(parentIds: string[], visible: SQL, n: number): Promise<Map<string, { id: string; title: string }[]>> {
-    const result = new Map<string, { id: string; title: string }[]>();
-    if (!parentIds.length) return result;
-    const rows = await this.db
-      .select({ id: summaries.id, title: summaries.title, parentId: summaries.parentId })
-      .from(summaries)
-      .where(and(inArray(summaries.parentId, parentIds), eq(summaries.isDraft, false), visible))
-      .orderBy(sql`${summaries.eventDate} asc nulls last`, asc(summaries.id));
-    for (const r of rows) {
-      const list = result.get(r.parentId!) ?? [];
-      if (list.length < n) result.set(r.parentId!, [...list, { id: r.id, title: r.title }]);
-    }
-    return result;
-  }
-
-  /** Every sumaroon of a running summary, regardless of who can see it. */
-  async sumaroonIds(parentId: string): Promise<string[]> {
-    const rows = await this.db.select({ id: summaries.id }).from(summaries).where(eq(summaries.parentId, parentId));
-    return rows.map((r) => r.id);
-  }
-
-  /** How many sumaroons of `parentId` have an event date outside [from, to]. */
-  async sumaroonsOutside(parentId: string, from: Date, to: Date): Promise<number> {
-    return this.count(
-      and(eq(summaries.parentId, parentId), or(sql`${summaries.eventDate} is null`, sql`${summaries.eventDate} < ${from}`, sql`${summaries.eventDate} > ${to}`))!,
-    );
-  }
-
-  /** The subset of `ids` that are sumaroons. */
-  async onlySumaroons(ids: string[]): Promise<string[]> {
-    if (!ids.length) return [];
-    const rows = await this.db
-      .select({ id: summaries.id })
-      .from(summaries)
-      .where(and(inArray(summaries.id, ids), eq(summaries.kind, 'sumaroon')));
-    return rows.map((r) => r.id);
   }
 
   async favoriteIds(userId: string, ids: string[]): Promise<Set<string>> {
@@ -617,8 +594,52 @@ export class SummariesRepository {
     return rows.length > 0;
   }
 
-  async delete(id: string): Promise<void> {
-    await this.db.delete(summaries).where(eq(summaries.id, id));
+  /** Into the trash: hidden everywhere until restored, or deleted for good after TRASH_DAYS (purgeTrash). */
+  async moveToTrash(ids: string[], by: string): Promise<void> {
+    if (!ids.length) return;
+    await this.db.update(summaries).set({ deletedAt: new Date(), deletedBy: by }).where(inArray(summaries.id, ids));
+  }
+
+  async restore(id: string): Promise<void> {
+    await this.db.update(summaries).set({ deletedAt: null, deletedBy: null }).where(eq(summaries.id, id));
+  }
+
+  /** Of `ids`, those in the caller's trash. */
+  restorableIds(me: CurrentUser, ids: string[]): Promise<Set<string>> {
+    return idsWhere(this.db, summaries, summaries.id, ids, summaryRestorable(me));
+  }
+
+  /** The caller's trash, most recently deleted first. */
+  trash(me: CurrentUser) {
+    const author = alias(users, 'author');
+    const deleter = alias(users, 'deleter');
+    return this.db
+      .select({
+        id: summaries.id,
+        title: summaries.title,
+        kind: summaries.kind,
+        isDraft: summaries.isDraft,
+        contentType: { id: contentTypes.id, name: contentTypes.name, displayName: contentTypes.displayName, icon: contentTypes.icon, color: contentTypes.color },
+        author: { id: author.id, username: author.username, fullName: author.fullName },
+        deletedAt: summaries.deletedAt,
+        deletedBy: { id: deleter.id, username: deleter.username, fullName: deleter.fullName },
+      })
+      .from(summaries)
+      .innerJoin(contentTypes, eq(contentTypes.id, summaries.contentTypeId))
+      .innerJoin(author, eq(author.id, summaries.createdBy))
+      .leftJoin(deleter, eq(deleter.id, summaries.deletedBy))
+      .where(summaryRestorable(me))
+      .orderBy(sql`${summaries.deletedAt} desc`, sql`${summaries.id} desc`)
+      .limit(500);
+  }
+
+  /** Delete for good what has been in the trash for TRASH_DAYS. Returns their ids, so their files can go too. */
+  async purgeTrash(): Promise<string[]> {
+    const rows = await this.db
+      .delete(summaries)
+      .where(sql`${summaries.deletedAt} <= now() - make_interval(days => ${TRASH_DAYS})`)
+      .returning({ id: summaries.id });
+    return rows.map((r) => r.id);
   }
 
   async addEditor(id: string, userId: string): Promise<void> {
@@ -694,4 +715,3 @@ export class SummariesRepository {
 }
 
 export type FullSummary = Awaited<ReturnType<SummariesRepository['loadFull']>>[number];
-export type ParentSummary = Awaited<ReturnType<SummariesRepository['parents']>>[number];

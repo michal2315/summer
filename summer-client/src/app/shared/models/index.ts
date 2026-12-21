@@ -14,6 +14,8 @@ export interface INotification {
   creationDate: string;
   isViewed: boolean;
   createdBy?: Pick<IUser, '_id' | 'username' | 'fullName'>;
+  /** The query whose alert it came from (opening it highlights by that search). */
+  queryId?: string;
 }
 
 /** What raised a notification: a query's alert matched, or another user's activity. */
@@ -22,7 +24,8 @@ export type NotificationKind = 'alert' | 'comment' | 'mention' | 'tag' | 'follow
 /** A notifications-page feed entry: the notification, the query whose alert raised it (if any), and its summary. */
 export interface INotificationFeedItem extends INotification {
   kind: NotificationKind;
-  query?: { _id: string; name: string };
+  /** The alert it came from (also when it rode on a tag or follow notification), and its search in words. */
+  query?: { _id: string; name: string; why: string[] };
   summary: ISummary;
 }
 
@@ -111,6 +114,65 @@ export interface IUserGroup {
 
 export type UserGroupPayload = Pick<IUserGroup, 'name' | 'isFavorite' | 'isShared'> & { users: string[]; permissions: string[] };
 
+/**
+ * How a Pouch format fills in summaries: `perSummary` repeats its repeat block once per summary between the fixed start
+ * and end; `combined` writes the document once, each field listing every summary's value, comma-separated.
+ */
+export type PouchMode = 'perSummary' | 'combined';
+
+export interface IPouchPage {
+  orientation: 'portrait' | 'landscape';
+  margins: 'narrow' | 'normal' | 'wide';
+}
+
+/** Tiptap / ProseMirror JSON. */
+export interface PouchDoc {
+  type: string;
+  attrs?: Record<string, unknown>;
+  content?: PouchDoc[];
+  text?: string;
+  marks?: { type: string; attrs?: Record<string, unknown> }[];
+}
+
+/** A personal export format ("pouch"): a rich document with field placeholders that an export fills with summaries. */
+export interface IPouchFormat {
+  _id: string;
+  name: string;
+  mode: PouchMode;
+  doc: PouchDoc;
+  page: IPouchPage;
+  /** The owner's own flag (false on others' formats). */
+  isFavorite: boolean;
+  /** Others can find, use and copy it. */
+  isShared: boolean;
+  /** The user owns it. */
+  isMine: boolean;
+  /**
+   * The user's relation to it: owner; shared with them personally as a viewer (export with it, copy it) or an editor
+   * (also change it); or only through "shared with everyone".
+   */
+  role: 'owner' | PouchRole | 'public';
+  /** Owner or editor. */
+  canEdit: boolean;
+  owner: UserRef;
+  /** People it's shared with (the owner sees all of them; others only themselves). */
+  members: IPouchMember[];
+  creationDate: string;
+  updateDate: string;
+}
+
+/** What a person a format is shared with may do. */
+export type PouchRole = 'viewer' | 'editor';
+
+export interface IPouchMember {
+  user: UserRef;
+  role: PouchRole;
+}
+
+export type PouchFormatPayload = Pick<IPouchFormat, 'name' | 'mode' | 'doc' | 'page' | 'isFavorite' | 'isShared'> & {
+  members: { user: string; role: PouchRole }[];
+};
+
 export enum FieldsType {
   String = 'string',
   Number = 'number',
@@ -182,28 +244,41 @@ export interface ISummaryTemplate {
 
 export type SummaryTemplatePayload = Omit<ISummaryTemplate, '_id' | 'taggedUsers'> & { taggedUsers: string[] };
 
-/** summary = regular; running = תמצית רצף (a focused series with a date range); sumaroon = תמציתונית (one entry of a series). */
+/** summary = regular; running = תמצית רצף (a focused series with a date range, whose entries are sumaroons). */
 export enum SummaryKind {
   Summary = 'summary',
   Running = 'running',
-  Sumaroon = 'sumaroon',
 }
 
 export const SUMMARY_KIND_LABEL: Record<SummaryKind, string> = {
   [SummaryKind.Summary]: 'תמצית',
   [SummaryKind.Running]: 'תמצית רצף',
-  [SummaryKind.Sumaroon]: 'תמציתונית',
 };
 
-/** A sumaroon's running summary: what it inherits (labels, permissions) and the range its date must fall in. */
-export interface ISummaryParent {
+/**
+ * A sumaroon (תמציתונית): one dated entry of a running summary, only a link, a date and content. Everything else is
+ * the running summary's: whoever sees it sees its sumaroons, and its editors write them.
+ */
+export interface ISumaroon {
   _id: string;
-  title: string;
+  runningSummaryId: string;
+  /** yyyy-MM-dd, inside the running summary's range */
+  date: string;
+  /** '' = none */
+  link: string;
+  /** Quill HTML */
+  content: string;
+  user: UserRef;
+  creationDate: string;
+  modifyDate: string;
+}
+
+export interface SumaroonPayload {
   /** yyyy-MM-dd */
-  rangeStart: string;
-  rangeEnd: string;
-  labels: ILabel[];
-  permissions: IPermission[];
+  date: string;
+  link: string;
+  /** Quill HTML */
+  content: string;
 }
 
 export interface ISummary {
@@ -236,21 +311,19 @@ export interface ISummary {
   canEdit: boolean;
   timelineTitle?: string;
   kind: SummaryKind;
-  /** sumaroon only */
-  parentId?: string;
-  parent?: ISummaryParent;
-  link?: string;
   /** running only: yyyy-MM-dd */
   rangeStart?: string;
   rangeEnd?: string;
-  /** running only: published sumaroons the viewer can see */
+  /** running only: how many sumaroons it has */
   sumaroonCount?: number;
-  /** running only: the first few of those sumaroons by event date (card preview) */
-  sumaroonPreview?: { _id: string; title: string }[];
+  /** running only: its first few sumaroons by date (card preview); `text` is the start of the content as plain text */
+  sumaroonPreview?: { _id: string; date: string; text: string }[];
+  /** running only, in exports (Pouch): all of its sumaroons by date */
+  sumaroons?: ISumaroon[];
 }
 
 /** Why a bulk action left a summary out (hidden and deleted summaries are both 'not-found'). */
-export type BulkSkipReason = 'not-found' | 'not-editor' | 'sumaroon' | 'too-many-labels' | 'draft';
+export type BulkSkipReason = 'not-found' | 'not-editor' | 'too-many-labels' | 'draft';
 
 /**
  * Home page counter: `total` = all published summaries in the scope (all, a folder with its subfolders, or no folder),
@@ -261,6 +334,19 @@ export interface IAccessStats {
   total: number;
   hidden: number;
   missing: { permission: IPermission; blocking: number }[];
+}
+
+/** A summary in the user's trash: restorable until purgeAt, then deleted for good. */
+export interface ITrashItem {
+  _id: string;
+  title: string;
+  kind: SummaryKind;
+  isDraft: boolean;
+  contentType: IContentType;
+  author: UserRef;
+  deletedAt: string;
+  deletedBy: UserRef | null;
+  purgeAt: string;
 }
 
 export interface IBulkResult {
@@ -326,8 +412,6 @@ export interface ISummarySearch {
   noFolder?: boolean;
   /** only these kinds; empty = all */
   kinds?: SummaryKind[];
-  /** the sumaroons of this running summary */
-  parentId?: string;
   /** advanced search tree (query builder), ANDed with everything else */
   query?: IQueryGroup;
 }
@@ -336,7 +420,7 @@ export type QueryTextField = 'text' | 'title' | 'content' | 'notes' | 'comments'
 /** `field`: a content-type catalog field, named by the condition's `fieldId`. */
 export type QueryField = QueryTextField | 'author' | 'contentType' | 'folder' | 'color' | 'eventDate' | 'createdDate' | 'field';
 /** eq / gt / lt / range compare a number catalog field (eq and gt read `from`, lt reads `to`). */
-export type QueryOp = 'all' | 'any' | 'none' | 'isOneOf' | 'isNot' | 'after' | 'before' | 'between' | 'eq' | 'gt' | 'lt' | 'range';
+export type QueryOp = 'all' | 'any' | 'none' | 'regex' | 'isOneOf' | 'isNot' | 'after' | 'before' | 'between' | 'eq' | 'gt' | 'lt' | 'range';
 
 /**
  * Capsule (כמוסה): a named word list from the external capsules service, usable in searches and alerts.
@@ -471,7 +555,7 @@ export interface ILegacyMoveResult extends IBulkResult {
   left: number;
 }
 
-/** A summary placed in a folder (each sits in at most one; sumaroons never do). */
+/** A summary placed in a folder. */
 export interface IFolderItem {
   _id: string;
   name: string;
@@ -514,7 +598,7 @@ export interface SummaryPayload {
   eventSecTime?: string;
   department: string;
   labels: string[];
-  /** hierarchy folders: omitted = leave as is, [] = take out of every one. Not for drafts or sumaroons. */
+  /** hierarchy folders: omitted = leave as is, [] = take out of every one. Not for drafts. */
   folderIds?: string[];
   permissions: string[];
   taggedUsers: string[];
@@ -525,11 +609,7 @@ export interface SummaryPayload {
   isDraft: boolean;
   /** fixed at creation */
   kind: SummaryKind;
-  /** sumaroon: its running summary (fixed at creation) */
-  parentId?: string;
   /** running: yyyy-MM-dd */
   rangeStart?: string;
   rangeEnd?: string;
-  /** sumaroon */
-  link?: string;
 }

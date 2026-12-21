@@ -265,6 +265,128 @@ $ginger-dark: #a8431f;
 }
 
 // Each box ticks, stays ticked, and the list resets near the end of the loop.
+// love (👍)
+.heart {
+  fill: $primary-pink;
+  transform-origin: 92px 36px;
+  animation: beat 1.2s ease-in-out infinite;
+}
+// detective
+.loupe {
+  transform-origin: 74px 57px;
+  animation: peer 3s ease-in-out infinite;
+}
+.loupe-lens {
+  fill: rgba($white, 0.45);
+  stroke: $dark-blue;
+  stroke-width: 4;
+}
+.loupe-eye {
+  fill: $dark-blue;
+}
+.loupe-handle {
+  stroke: $dark-blue;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+// idea
+.bulb-glass {
+  fill: #ffe58a;
+  stroke: $dark-blue;
+  stroke-width: 2.5;
+}
+.bulb-base {
+  fill: $dark-blue;
+}
+.bulb-glow {
+  stroke: $star;
+  stroke-width: 3;
+  stroke-linecap: round;
+  animation: glow 1.4s ease-in-out infinite;
+}
+// chatty
+.bubble-shape {
+  fill: $white;
+  stroke: $dark-blue;
+  stroke-width: 2.5;
+}
+.bubble-dot {
+  fill: $dark-blue;
+  animation: typing 1.2s ease-in-out infinite;
+  &:nth-of-type(2) {
+    animation-delay: 0.2s;
+  }
+  &:nth-of-type(3) {
+    animation-delay: 0.4s;
+  }
+}
+// pilot
+.cap,
+.cap-flap {
+  fill: #8a5a33;
+}
+.cap-seam {
+  stroke: #6b4426;
+  stroke-width: 2;
+}
+.goggle-strap {
+  fill: none;
+  stroke: #5c3a1f;
+  stroke-width: 4;
+}
+.goggle {
+  fill: #a8dcff;
+  stroke: $dark-blue;
+  stroke-width: 3;
+}
+.goggle-glint {
+  stroke: $white;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.scarf,
+.scarf-tail {
+  fill: $primary-pink;
+}
+.scarf-tail {
+  transform-origin: 72px 92px;
+  animation: flutter 0.9s ease-in-out infinite;
+}
+// sad: a little greyer
+:host(.mood-sad) .rays {
+  opacity: 0.6;
+}
+
+@keyframes flutter {
+  50% {
+    transform: rotate(9deg) scaleX(1.08);
+  }
+}
+@keyframes beat {
+  50% {
+    transform: scale(1.2);
+  }
+}
+@keyframes peer {
+  50% {
+    transform: translate(-4px, 1px) rotate(-6deg);
+  }
+}
+@keyframes glow {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+  }
+  30% {
+    opacity: 1;
+  }
+}
 @keyframes tick {
   0% {
     stroke-dashoffset: 8;

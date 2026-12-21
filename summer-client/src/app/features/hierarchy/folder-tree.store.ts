@@ -10,7 +10,7 @@ const byName = (a: IFolder, b: IFolder) => a.name.localeCompare(b.name, 'he');
 /** `folderId` value of the "no folder" view; no `folderId` at all is the root (every summary). */
 export const NO_FOLDER = 'none';
 
-/** The tree lists regular and running summaries (a sumaroon lives inside its running summary). */
+/** The tree lists regular and running summaries. */
 const KINDS = [SummaryKind.Summary, SummaryKind.Running];
 
 /**
@@ -52,7 +52,7 @@ export class FolderTreeStore {
   constructor() {
     this.loadTree();
     this.loadUnfiled();
-    merge(this.service.changed$, this.summaries.changed$, this.summaries.removed$).subscribe(() => this.refresh());
+    merge(this.service.changed$, this.summaries.changed$, this.summaries.removed$, this.summaries.restored$).subscribe(() => this.refresh());
   }
 
   /** Name of a summary listed in the tree (in a loaded folder). */

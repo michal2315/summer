@@ -1,0 +1,763 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2580 1620" width="2580" height="1620" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+<defs><marker id="many-14A89A" viewBox="0 0 16 16" refX="16" refY="8" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 8 L16 1 M0 8 L16 8 M0 8 L16 15" stroke="#14A89A" stroke-width="2" fill="none"/></marker>
+<marker id="one-14A89A" viewBox="0 0 16 16" refX="16" refY="8" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M8 1 L8 15" stroke="#14A89A" stroke-width="2" fill="none"/></marker>
+<marker id="many-E59A1A" viewBox="0 0 16 16" refX="16" refY="8" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 8 L16 1 M0 8 L16 8 M0 8 L16 15" stroke="#E59A1A" stroke-width="2" fill="none"/></marker>
+<marker id="one-E59A1A" viewBox="0 0 16 16" refX="16" refY="8" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M8 1 L8 15" stroke="#E59A1A" stroke-width="2" fill="none"/></marker>
+<marker id="many-3B78F0" viewBox="0 0 16 16" refX="16" refY="8" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 8 L16 1 M0 8 L16 8 M0 8 L16 15" stroke="#3B78F0" stroke-width="2" fill="none"/></marker>
+<marker id="one-3B78F0" viewBox="0 0 16 16" refX="16" refY="8" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M8 1 L8 15" stroke="#3B78F0" stroke-width="2" fill="none"/></marker>
+<marker id="many-E04848" viewBox="0 0 16 16" refX="16" refY="8" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 8 L16 1 M0 8 L16 8 M0 8 L16 15" stroke="#E04848" stroke-width="2" fill="none"/></marker>
+<marker id="one-E04848" viewBox="0 0 16 16" refX="16" refY="8" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M8 1 L8 15" stroke="#E04848" stroke-width="2" fill="none"/></marker>
+<marker id="many-2BB25C" viewBox="0 0 16 16" refX="16" refY="8" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 8 L16 1 M0 8 L16 8 M0 8 L16 15" stroke="#2BB25C" stroke-width="2" fill="none"/></marker>
+<marker id="one-2BB25C" viewBox="0 0 16 16" refX="16" refY="8" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M8 1 L8 15" stroke="#2BB25C" stroke-width="2" fill="none"/></marker>
+<marker id="many-E0478F" viewBox="0 0 16 16" refX="16" refY="8" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 8 L16 1 M0 8 L16 8 M0 8 L16 15" stroke="#E0478F" stroke-width="2" fill="none"/></marker>
+<marker id="one-E0478F" viewBox="0 0 16 16" refX="16" refY="8" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M8 1 L8 15" stroke="#E0478F" stroke-width="2" fill="none"/></marker>
+<marker id="many-8B5CF6" viewBox="0 0 16 16" refX="16" refY="8" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 8 L16 1 M0 8 L16 8 M0 8 L16 15" stroke="#8B5CF6" stroke-width="2" fill="none"/></marker>
+<marker id="one-8B5CF6" viewBox="0 0 16 16" refX="16" refY="8" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M8 1 L8 15" stroke="#8B5CF6" stroke-width="2" fill="none"/></marker></defs>
+<rect width="2580" height="1620" fill="#FFFFFF"/>
+<text x="40" y="60" font-size="36" font-weight="700" fill="#0F172A">Summer v2 database</text>
+<text x="40" y="96" font-size="18" fill="#64748B">PostgreSQL 17 · 40 tables · 65 foreign keys</text>
+<path d="M170 360 L170 318" fill="none" stroke="#14A89A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-14A89A)" marker-end="url(#one-14A89A)"/>
+<path d="M170 494 L170 540" fill="none" stroke="#14A89A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-14A89A)" marker-end="url(#one-14A89A)"/>
+<path d="M720 365 L340 365 Q330 365 330 355 L330 199 Q330 189 320 189 L300 189" fill="none" stroke="#14A89A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-14A89A)" marker-end="url(#one-14A89A)"/>
+<path d="M620 371 L660 371 Q670 371 670 361 L670 199 Q670 189 680 189 L720 189" fill="none" stroke="#E59A1A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E59A1A)" marker-end="url(#one-E59A1A)"/>
+<path d="M620 481 L690 481 Q700 481 700 471 L700 128 Q700 118 710 118 L1450 118 Q1460 118 1460 128 L1460 179 Q1460 189 1470 189 L1520 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M1060 541 L1110 541 Q1120 541 1120 551 L1120 655 Q1120 665 1130 665 L1450 665 Q1460 665 1460 655 L1460 199 Q1460 189 1470 189 L1520 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M620 589 L660 589 Q670 589 670 579 L670 199 Q670 189 680 189 L720 189" fill="none" stroke="#E59A1A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E59A1A)" marker-end="url(#one-E59A1A)"/>
+<path d="M360 611 L340 611 Q330 611 330 601 L330 599 Q330 589 320 589 L300 589" fill="none" stroke="#14A89A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-14A89A)" marker-end="url(#one-14A89A)"/>
+<path d="M620 1029 L660 1029 Q670 1029 670 1019 L670 199 Q670 189 680 189 L720 189" fill="none" stroke="#E59A1A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E59A1A)" marker-end="url(#one-E59A1A)"/>
+<path d="M360 1051 L340 1051 Q330 1051 330 1041 L330 1039 Q330 1029 320 1029 L300 1029" fill="none" stroke="#14A89A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-14A89A)" marker-end="url(#one-14A89A)"/>
+<path d="M620 189 L720 189" fill="none" stroke="#E59A1A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E59A1A)" marker-end="url(#one-E59A1A)"/>
+<path d="M620 1189 L670 1189 Q680 1189 680 1179 L680 199 Q680 189 690 189 L720 189" fill="none" stroke="#E59A1A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E59A1A)" marker-end="url(#one-E59A1A)"/>
+<path d="M490 1230 L490 1480 Q490 1490 500 1490 L1640 1490 Q1650 1490 1650 1480 L1650 1404" fill="none" stroke="#E04848" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E04848)" marker-end="url(#one-E04848)"/>
+<path d="M650 1319 L670 1319 Q680 1319 680 1309 L680 199 Q680 189 690 189 L720 189" fill="none" stroke="#E59A1A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E59A1A)" marker-end="url(#one-E59A1A)"/>
+<path d="M505 1360 L505 1480 Q505 1490 515 1490 L1640 1490 Q1650 1490 1650 1480 L1650 1404" fill="none" stroke="#E04848" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E04848)" marker-end="url(#one-E04848)"/>
+<path d="M1140 189 L1060 189" fill="none" stroke="#E59A1A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E59A1A)" marker-end="url(#one-E59A1A)"/>
+<path d="M1400 211 L1450 211 Q1460 211 1460 201 L1460 199 Q1460 189 1470 189 L1520 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M1140 319 L1110 319 Q1100 319 1100 309 L1100 199 Q1100 189 1090 189 L1060 189" fill="none" stroke="#E59A1A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E59A1A)" marker-end="url(#one-E59A1A)"/>
+<path d="M1400 341 L1450 341 Q1460 341 1460 331 L1460 199 Q1460 189 1470 189 L1520 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M1140 449 L1110 449 Q1100 449 1100 439 L1100 199 Q1100 189 1090 189 L1060 189" fill="none" stroke="#E59A1A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E59A1A)" marker-end="url(#one-E59A1A)"/>
+<path d="M1400 471 L1450 471 Q1460 471 1460 461 L1460 199 Q1460 189 1470 189 L1520 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M1140 761 L1110 761 Q1100 761 1100 751 L1100 199 Q1100 189 1090 189 L1060 189" fill="none" stroke="#E59A1A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E59A1A)" marker-end="url(#one-E59A1A)"/>
+<path d="M1400 827 L1450 827 Q1460 827 1460 817 L1460 199 Q1460 189 1470 189 L1520 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M720 1143 L700 1143 Q690 1143 690 1133 L690 1109 Q690 1099 700 1099 L720 1099" fill="none" stroke="#2BB25C" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-2BB25C)" marker-end="url(#one-2BB25C)"/>
+<path d="M980 1165 L1450 1165 Q1460 1165 1460 1155 L1460 199 Q1460 189 1470 189 L1520 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M798 760 L798 681 Q798 671 808 671 L812 671 Q822 671 822 661 L822 582" fill="none" stroke="#E59A1A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E59A1A)" marker-end="url(#one-E59A1A)"/>
+<path d="M980 831 L1065 831 Q1075 831 1075 841 L1075 1089 Q1075 1099 1065 1099 L980 1099" fill="none" stroke="#2BB25C" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-2BB25C)" marker-end="url(#one-2BB25C)"/>
+<path d="M720 961 L700 961 Q690 961 690 951 L690 199 Q690 189 700 189 L720 189" fill="none" stroke="#E59A1A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E59A1A)" marker-end="url(#one-E59A1A)"/>
+<path d="M850 980 L850 1050" fill="none" stroke="#2BB25C" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-2BB25C)" marker-end="url(#one-2BB25C)"/>
+<path d="M850 1270 L850 1228" fill="none" stroke="#2BB25C" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-2BB25C)" marker-end="url(#one-2BB25C)"/>
+<path d="M850 1360 L850 1480 Q850 1490 860 1490 L1640 1490 Q1650 1490 1650 1480 L1650 1404" fill="none" stroke="#E04848" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E04848)" marker-end="url(#one-E04848)"/>
+<path d="M1140 929 L1070 929 Q1060 929 1060 939 L1060 1089 Q1060 1099 1050 1099 L980 1099" fill="none" stroke="#2BB25C" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-2BB25C)" marker-end="url(#one-2BB25C)"/>
+<path d="M1400 951 L1450 951 Q1460 951 1460 941 L1460 199 Q1460 189 1470 189 L1520 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M1910 189 L1820 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M1910 211 L1875 211 Q1865 211 1865 201 L1865 199 Q1865 189 1855 189 L1820 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M1910 304 L1875 304 Q1865 304 1865 294 L1865 199 Q1865 189 1855 189 L1820 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M1910 326 L1875 326 Q1865 326 1865 316 L1865 199 Q1865 189 1855 189 L1820 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M1910 419 L1875 419 Q1865 419 1865 409 L1865 199 Q1865 189 1855 189 L1820 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M1910 556 L1875 556 Q1865 556 1865 546 L1865 199 Q1865 189 1855 189 L1820 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M1910 699 L1875 699 Q1865 699 1865 689 L1865 199 Q1865 189 1855 189 L1820 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M1910 814 L1875 814 Q1865 814 1865 804 L1865 199 Q1865 189 1855 189 L1820 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M1910 929 L1875 929 Q1865 929 1865 919 L1865 199 Q1865 189 1855 189 L1820 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M2170 721 L2190 721 Q2200 721 2200 731 L2200 1520 Q2200 1530 2190 1530 L180 1530 Q170 1530 170 1520 L170 1070" fill="none" stroke="#14A89A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-14A89A)" marker-end="url(#one-14A89A)"/>
+<path d="M2170 836 L2190 836 Q2200 836 2200 846 L2200 1520 Q2200 1530 2190 1530 L180 1530 Q170 1530 170 1520 L170 1070" fill="none" stroke="#14A89A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-14A89A)" marker-end="url(#one-14A89A)"/>
+<path d="M2170 951 L2190 951 Q2200 951 2200 961 L2200 1480 Q2200 1490 2190 1490 L1660 1490 Q1650 1490 1650 1480 L1650 1404" fill="none" stroke="#E04848" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E04848)" marker-end="url(#one-E04848)"/>
+<path d="M1400 599 L1450 599 Q1460 599 1460 589 L1460 199 Q1460 189 1470 189 L1520 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M1140 621 L1110 621 Q1100 621 1100 611 L1100 199 Q1100 189 1090 189 L1060 189" fill="none" stroke="#E59A1A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E59A1A)" marker-end="url(#one-E59A1A)"/>
+<path d="M2510 211 L2535 211 Q2545 211 2545 201 L2545 128 Q2545 118 2535 118 L1875 118 Q1865 118 1865 128 L1865 179 Q1865 189 1855 189 L1820 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M2380 400 L2380 362" fill="none" stroke="#E0478F" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E0478F)" marker-end="url(#one-E0478F)"/>
+<path d="M2510 471 L2535 471 Q2545 471 2545 461 L2545 128 Q2545 118 2535 118 L1875 118 Q1865 118 1865 128 L1865 179 Q1865 189 1855 189 L1820 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M2510 621 L2535 621 Q2545 621 2545 611 L2545 128 Q2545 118 2535 118 L1875 118 Q1865 118 1865 128 L1865 179 Q1865 189 1855 189 L1820 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M2380 740 L2380 706" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M2510 811 L2535 811 Q2545 811 2545 801 L2545 128 Q2545 118 2535 118 L1875 118 Q1865 118 1865 128 L1865 179 Q1865 189 1855 189 L1820 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M2510 919 L2517.5 919 Q2525 919 2525 911.5 L2525 606.5 Q2525 599 2517.5 599 L2510 599" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M2250 941 L2225 941 Q2215 941 2215 951 L2215 1480 Q2215 1490 2205 1490 L1660 1490 Q1650 1490 1650 1480 L1650 1404" fill="none" stroke="#E04848" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E04848)" marker-end="url(#one-E04848)"/>
+<path d="M2510 1081 L2535 1081 Q2545 1081 2545 1071 L2545 128 Q2545 118 2535 118 L1875 118 Q1865 118 1865 128 L1865 179 Q1865 189 1855 189 L1820 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M2170 1081 L2225 1081 Q2235 1081 2235 1071 L2235 1066.5 Q2235 1059 2242.5 1059 L2250 1059" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-8B5CF6)" marker-end="url(#one-8B5CF6)"/>
+<path d="M1910 1103 L1875 1103 Q1865 1103 1865 1093 L1865 199 Q1865 189 1855 189 L1820 189" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M1780 1049 L1835 1049 Q1840 1049 1840 1054 L1840 1054 Q1840 1059 1845 1059 L1910 1059" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-8B5CF6)" marker-end="url(#one-8B5CF6)"/>
+<path d="M1520 1071 L1110 1071 Q1100 1071 1100 1061 L1100 199 Q1100 189 1090 189 L1060 189" fill="none" stroke="#E59A1A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E59A1A)" marker-end="url(#one-E59A1A)"/>
+<path d="M1607 640 L1607 557.5 Q1607 556 1608.5 556 L1608.5 556 Q1610 556 1610 554.5 L1610 472" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M1694 640 L1694 559 Q1694 556 1697 556 L1697 556 Q1700 556 1700 553 L1700 472" fill="none" stroke="#3B78F0" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-3B78F0)" marker-end="url(#one-3B78F0)"/>
+<path d="M1520 777 L1505 777 Q1495 777 1495 767 L1495 660 Q1495 650 1485 650 L1110 650 Q1100 650 1100 640 L1100 199 Q1100 189 1090 189 L1060 189" fill="none" stroke="#E59A1A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E59A1A)" marker-end="url(#one-E59A1A)"/>
+<path d="M1810 799 L1830 799 Q1840 799 1840 809 L1840 1049 Q1840 1059 1850 1059 L1910 1059" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-8B5CF6)" marker-end="url(#one-8B5CF6)"/>
+<path d="M1520 821 L1450 821 Q1440 821 1440 811 L1440 749 Q1440 739 1430 739 L1400 739" fill="none" stroke="#E59A1A" stroke-width="2" stroke-opacity="0.9" marker-start="url(#many-E59A1A)" marker-end="url(#one-E59A1A)"/>
+<rect x="43" y="144" width="260" height="178" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="40" y="140" width="260" height="178" rx="10" fill="#EAFBF7" stroke="#0F766E" stroke-width="1.6"/>
+<path d="M40 174 V150 a10 10 0 0 1 10 -10 H290 a10 10 0 0 1 10 10 V174 Z" fill="#0F766E"/>
+<text x="170" y="163" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">content_types</text>
+<rect x="48" y="182" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="60" y="193" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="92" y="194" font-size="13.5" fill="#0F172A" font-weight="600">id</text>
+<text x="290" y="194" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="92" y="216" font-size="13.5" fill="#0F172A">name</text>
+<text x="290" y="216" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="92" y="238" font-size="13.5" fill="#0F172A">display_name</text>
+<text x="290" y="238" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="92" y="260" font-size="13.5" fill="#0F172A">icon</text>
+<text x="290" y="260" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="92" y="282" font-size="13.5" fill="#0F172A">color</text>
+<text x="290" y="282" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="92" y="304" font-size="13.5" fill="#0F172A">position</text>
+<text x="290" y="304" text-anchor="end" font-size="12" fill="#64748B">int</text>
+<rect x="43" y="364" width="260" height="134" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="40" y="360" width="260" height="134" rx="10" fill="#EAFBF7" stroke="#0F766E" stroke-width="1.6"/>
+<path d="M40 394 V370 a10 10 0 0 1 10 -10 H290 a10 10 0 0 1 10 10 V394 Z" fill="#0F766E"/>
+<text x="170" y="383" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">content_type_fields</text>
+<rect x="48" y="402" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="67" y="413" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="92" y="414" font-size="13.5" fill="#0F172A" font-weight="600">content_type_id</text>
+<text x="290" y="414" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="48" y="424" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="67" y="435" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="92" y="436" font-size="13.5" fill="#0F172A" font-weight="600">field_id</text>
+<text x="290" y="436" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="92" y="458" font-size="13.5" fill="#0F172A">required</text>
+<text x="290" y="458" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<text x="92" y="480" font-size="13.5" fill="#0F172A">position</text>
+<text x="290" y="480" text-anchor="end" font-size="12" fill="#64748B">int</text>
+<rect x="43" y="544" width="260" height="112" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="40" y="540" width="260" height="112" rx="10" fill="#EAFBF7" stroke="#0F766E" stroke-width="1.6"/>
+<path d="M40 574 V550 a10 10 0 0 1 10 -10 H290 a10 10 0 0 1 10 10 V574 Z" fill="#0F766E"/>
+<text x="170" y="563" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">fields</text>
+<rect x="48" y="582" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="60" y="593" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="92" y="594" font-size="13.5" fill="#0F172A" font-weight="600">id</text>
+<text x="290" y="594" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="92" y="616" font-size="13.5" fill="#0F172A">name</text>
+<text x="290" y="616" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="92" y="638" font-size="13.5" fill="#0F172A">type</text>
+<text x="290" y="638" text-anchor="end" font-size="12" fill="#64748B">field_type enum</text>
+<rect x="43" y="984" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="40" y="980" width="260" height="90" rx="10" fill="#EAFBF7" stroke="#0F766E" stroke-width="1.6"/>
+<path d="M40 1014 V990 a10 10 0 0 1 10 -10 H290 a10 10 0 0 1 10 10 V1014 Z" fill="#0F766E"/>
+<text x="170" y="1003" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">labels</text>
+<rect x="48" y="1022" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="60" y="1033" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="92" y="1034" font-size="13.5" fill="#0F172A" font-weight="600">id</text>
+<text x="290" y="1034" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="92" y="1056" font-size="13.5" fill="#0F172A">name</text>
+<text x="290" y="1056" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<rect x="723" y="144" width="340" height="442" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="720" y="140" width="340" height="442" rx="10" fill="#FFF7E6" stroke="#B45309" stroke-width="1.6"/>
+<path d="M720 174 V150 a10 10 0 0 1 10 -10 H1050 a10 10 0 0 1 10 10 V174 Z" fill="#B45309"/>
+<text x="890" y="163" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">summaries</text>
+<rect x="728" y="182" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="740" y="193" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="772" y="194" font-size="13.5" fill="#0F172A" font-weight="600">id</text>
+<text x="1050" y="194" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="772" y="216" font-size="13.5" fill="#0F172A">kind</text>
+<text x="1050" y="216" text-anchor="end" font-size="12" fill="#64748B">summary | running</text>
+<text x="772" y="238" font-size="13.5" fill="#0F172A">title</text>
+<text x="1050" y="238" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="772" y="260" font-size="13.5" fill="#0F172A">content_html</text>
+<text x="1050" y="260" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="772" y="282" font-size="13.5" fill="#0F172A">content_text</text>
+<text x="1050" y="282" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="772" y="304" font-size="13.5" fill="#0F172A">notes_html</text>
+<text x="1050" y="304" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="772" y="326" font-size="13.5" fill="#0F172A">notes_text</text>
+<text x="1050" y="326" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="772" y="348" font-size="13.5" fill="#0F172A">department</text>
+<text x="1050" y="348" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<rect x="728" y="358" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#B45309"/>
+<text x="740" y="369" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309">FK</text>
+<text x="772" y="370" font-size="13.5" fill="#0F172A">content_type_id</text>
+<text x="1050" y="370" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="772" y="392" font-size="13.5" fill="#0F172A">is_draft</text>
+<text x="1050" y="392" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<text x="772" y="414" font-size="13.5" fill="#0F172A">event_date</text>
+<text x="1050" y="414" text-anchor="end" font-size="12" fill="#64748B">timestamptz</text>
+<text x="772" y="436" font-size="13.5" fill="#0F172A">event_has_time</text>
+<text x="1050" y="436" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<text x="772" y="458" font-size="13.5" fill="#0F172A">color</text>
+<text x="1050" y="458" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="772" y="480" font-size="13.5" fill="#0F172A">timeline_title</text>
+<text x="1050" y="480" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="772" y="502" font-size="13.5" fill="#0F172A">range_start</text>
+<text x="1050" y="502" text-anchor="end" font-size="12" fill="#64748B">date</text>
+<text x="772" y="524" font-size="13.5" fill="#0F172A">range_end</text>
+<text x="1050" y="524" text-anchor="end" font-size="12" fill="#64748B">date</text>
+<rect x="728" y="534" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#B45309"/>
+<text x="740" y="545" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309">FK</text>
+<text x="772" y="546" font-size="13.5" fill="#0F172A">created_by</text>
+<text x="1050" y="546" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="772" y="568" font-size="13.5" fill="#0F172A">version</text>
+<text x="1050" y="568" text-anchor="end" font-size="12" fill="#64748B">int</text>
+<rect x="363" y="304" width="260" height="200" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="360" y="300" width="260" height="200" rx="10" fill="#FFF7E6" stroke="#B45309" stroke-width="1.6"/>
+<path d="M360 334 V310 a10 10 0 0 1 10 -10 H610 a10 10 0 0 1 10 10 V334 Z" fill="#B45309"/>
+<text x="490" y="323" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">sumaroons</text>
+<rect x="368" y="342" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="380" y="353" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="412" y="354" font-size="13.5" fill="#0F172A" font-weight="600">id</text>
+<text x="610" y="354" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="368" y="364" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#B45309"/>
+<text x="380" y="375" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309">FK</text>
+<text x="412" y="376" font-size="13.5" fill="#0F172A">running_summary_id</text>
+<text x="610" y="376" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="412" y="398" font-size="13.5" fill="#0F172A">link</text>
+<text x="610" y="398" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="412" y="420" font-size="13.5" fill="#0F172A">date</text>
+<text x="610" y="420" text-anchor="end" font-size="12" fill="#64748B">date</text>
+<text x="412" y="442" font-size="13.5" fill="#0F172A">content_html</text>
+<text x="610" y="442" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="412" y="464" font-size="13.5" fill="#0F172A">content_text</text>
+<text x="610" y="464" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<rect x="368" y="474" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#B45309"/>
+<text x="380" y="485" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309">FK</text>
+<text x="412" y="486" font-size="13.5" fill="#0F172A">created_by</text>
+<text x="610" y="486" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="363" y="544" width="260" height="112" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="360" y="540" width="260" height="112" rx="10" fill="#FFF7E6" stroke="#B45309" stroke-width="1.6"/>
+<path d="M360 574 V550 a10 10 0 0 1 10 -10 H610 a10 10 0 0 1 10 10 V574 Z" fill="#B45309"/>
+<text x="490" y="563" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">summary_fields</text>
+<rect x="368" y="582" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="387" y="593" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="412" y="594" font-size="13.5" fill="#0F172A" font-weight="600">summary_id</text>
+<text x="610" y="594" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="368" y="604" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="387" y="615" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="412" y="616" font-size="13.5" fill="#0F172A" font-weight="600">field_id</text>
+<text x="610" y="616" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="412" y="638" font-size="13.5" fill="#0F172A">value</text>
+<text x="610" y="638" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<rect x="363" y="984" width="260" height="112" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="360" y="980" width="260" height="112" rx="10" fill="#FFF7E6" stroke="#B45309" stroke-width="1.6"/>
+<path d="M360 1014 V990 a10 10 0 0 1 10 -10 H610 a10 10 0 0 1 10 10 V1014 Z" fill="#B45309"/>
+<text x="490" y="1003" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">summary_labels</text>
+<rect x="368" y="1022" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="387" y="1033" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="412" y="1034" font-size="13.5" fill="#0F172A" font-weight="600">summary_id</text>
+<text x="610" y="1034" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="368" y="1044" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="387" y="1055" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="412" y="1056" font-size="13.5" fill="#0F172A" font-weight="600">label_id</text>
+<text x="610" y="1056" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="412" y="1078" font-size="13.5" fill="#0F172A">position</text>
+<text x="610" y="1078" text-anchor="end" font-size="12" fill="#64748B">int</text>
+<rect x="363" y="144" width="260" height="134" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="360" y="140" width="260" height="134" rx="10" fill="#FFF7E6" stroke="#B45309" stroke-width="1.6"/>
+<path d="M360 174 V150 a10 10 0 0 1 10 -10 H610 a10 10 0 0 1 10 10 V174 Z" fill="#B45309"/>
+<text x="490" y="163" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">summary_files</text>
+<rect x="368" y="182" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="387" y="193" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="412" y="194" font-size="13.5" fill="#0F172A" font-weight="600">summary_id</text>
+<text x="610" y="194" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="368" y="204" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="380" y="215" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="412" y="216" font-size="13.5" fill="#0F172A" font-weight="600">file_name</text>
+<text x="610" y="216" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="412" y="238" font-size="13.5" fill="#0F172A">size</text>
+<text x="610" y="238" text-anchor="end" font-size="12" fill="#64748B">int</text>
+<text x="412" y="260" font-size="13.5" fill="#0F172A">mime_type</text>
+<text x="610" y="260" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<rect x="363" y="1144" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="360" y="1140" width="260" height="90" rx="10" fill="#FFF7E6" stroke="#B45309" stroke-width="1.6"/>
+<path d="M360 1174 V1150 a10 10 0 0 1 10 -10 H610 a10 10 0 0 1 10 10 V1174 Z" fill="#B45309"/>
+<text x="490" y="1163" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">summary_permissions</text>
+<rect x="368" y="1182" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="387" y="1193" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="412" y="1194" font-size="13.5" fill="#0F172A" font-weight="600">summary_id</text>
+<text x="610" y="1194" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="368" y="1204" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="387" y="1215" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="412" y="1216" font-size="13.5" fill="#0F172A" font-weight="600">permission_id</text>
+<text x="610" y="1216" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="363" y="1274" width="290" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="360" y="1270" width="290" height="90" rx="10" fill="#FFF7E6" stroke="#B45309" stroke-width="1.6"/>
+<path d="M360 1304 V1280 a10 10 0 0 1 10 -10 H640 a10 10 0 0 1 10 10 V1304 Z" fill="#B45309"/>
+<text x="505" y="1293" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">summary_tagged_permissions</text>
+<rect x="368" y="1312" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="387" y="1323" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="412" y="1324" font-size="13.5" fill="#0F172A" font-weight="600">summary_id</text>
+<text x="640" y="1324" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="368" y="1334" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="387" y="1345" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="412" y="1346" font-size="13.5" fill="#0F172A" font-weight="600">permission_id</text>
+<text x="640" y="1346" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1143" y="144" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1140" y="140" width="260" height="90" rx="10" fill="#FFF7E6" stroke="#B45309" stroke-width="1.6"/>
+<path d="M1140 174 V150 a10 10 0 0 1 10 -10 H1390 a10 10 0 0 1 10 10 V174 Z" fill="#B45309"/>
+<text x="1270" y="163" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">summary_editors</text>
+<rect x="1148" y="182" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1167" y="193" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1192" y="194" font-size="13.5" fill="#0F172A" font-weight="600">summary_id</text>
+<text x="1390" y="194" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1148" y="204" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1167" y="215" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1192" y="216" font-size="13.5" fill="#0F172A" font-weight="600">user_id</text>
+<text x="1390" y="216" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1143" y="274" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1140" y="270" width="260" height="90" rx="10" fill="#FFF7E6" stroke="#B45309" stroke-width="1.6"/>
+<path d="M1140 304 V280 a10 10 0 0 1 10 -10 H1390 a10 10 0 0 1 10 10 V304 Z" fill="#B45309"/>
+<text x="1270" y="293" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">summary_tagged_users</text>
+<rect x="1148" y="312" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1167" y="323" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1192" y="324" font-size="13.5" fill="#0F172A" font-weight="600">summary_id</text>
+<text x="1390" y="324" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1148" y="334" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1167" y="345" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1192" y="346" font-size="13.5" fill="#0F172A" font-weight="600">user_id</text>
+<text x="1390" y="346" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1143" y="404" width="260" height="112" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1140" y="400" width="260" height="112" rx="10" fill="#FFF7E6" stroke="#B45309" stroke-width="1.6"/>
+<path d="M1140 434 V410 a10 10 0 0 1 10 -10 H1390 a10 10 0 0 1 10 10 V434 Z" fill="#B45309"/>
+<text x="1270" y="423" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">summary_seen</text>
+<rect x="1148" y="442" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1167" y="453" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1192" y="454" font-size="13.5" fill="#0F172A" font-weight="600">summary_id</text>
+<text x="1390" y="454" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1148" y="464" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1167" y="475" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1192" y="476" font-size="13.5" fill="#0F172A" font-weight="600">user_id</text>
+<text x="1390" y="476" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="1192" y="498" font-size="13.5" fill="#0F172A">seen_at</text>
+<text x="1390" y="498" text-anchor="end" font-size="12" fill="#64748B">timestamptz</text>
+<rect x="1143" y="694" width="260" height="156" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1140" y="690" width="260" height="156" rx="10" fill="#FFF7E6" stroke="#B45309" stroke-width="1.6"/>
+<path d="M1140 724 V700 a10 10 0 0 1 10 -10 H1390 a10 10 0 0 1 10 10 V724 Z" fill="#B45309"/>
+<text x="1270" y="713" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">comments</text>
+<rect x="1148" y="732" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="1160" y="743" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="1192" y="744" font-size="13.5" fill="#0F172A" font-weight="600">id</text>
+<text x="1390" y="744" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1148" y="754" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#B45309"/>
+<text x="1160" y="765" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309">FK</text>
+<text x="1192" y="766" font-size="13.5" fill="#0F172A">summary_id</text>
+<text x="1390" y="766" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="1192" y="788" font-size="13.5" fill="#0F172A">content</text>
+<text x="1390" y="788" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="1192" y="810" font-size="13.5" fill="#0F172A">mentions</text>
+<text x="1390" y="810" text-anchor="end" font-size="12" fill="#64748B">jsonb</text>
+<rect x="1148" y="820" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#B45309"/>
+<text x="1160" y="831" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309">FK</text>
+<text x="1192" y="832" font-size="13.5" fill="#0F172A">created_by</text>
+<text x="1390" y="832" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="723" y="1054" width="260" height="178" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="720" y="1050" width="260" height="178" rx="10" fill="#EEFBF2" stroke="#15803D" stroke-width="1.6"/>
+<path d="M720 1084 V1060 a10 10 0 0 1 10 -10 H970 a10 10 0 0 1 10 10 V1084 Z" fill="#15803D"/>
+<text x="850" y="1073" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">folders</text>
+<rect x="728" y="1092" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="740" y="1103" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="772" y="1104" font-size="13.5" fill="#0F172A" font-weight="600">id</text>
+<text x="970" y="1104" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="772" y="1126" font-size="13.5" fill="#0F172A">name</text>
+<text x="970" y="1126" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<rect x="728" y="1136" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#15803D"/>
+<text x="740" y="1147" text-anchor="middle" font-size="10" font-weight="700" fill="#15803D">FK</text>
+<text x="772" y="1148" font-size="13.5" fill="#0F172A">parent_id</text>
+<text x="970" y="1148" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="728" y="1158" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#15803D"/>
+<text x="740" y="1169" text-anchor="middle" font-size="10" font-weight="700" fill="#15803D">FK</text>
+<text x="772" y="1170" font-size="13.5" fill="#0F172A">created_by</text>
+<text x="970" y="1170" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="772" y="1192" font-size="13.5" fill="#0F172A">is_legacy_root</text>
+<text x="970" y="1192" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<text x="772" y="1214" font-size="13.5" fill="#0F172A">version</text>
+<text x="970" y="1214" text-anchor="end" font-size="12" fill="#64748B">int</text>
+<rect x="723" y="764" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="720" y="760" width="260" height="90" rx="10" fill="#EEFBF2" stroke="#15803D" stroke-width="1.6"/>
+<path d="M720 794 V770 a10 10 0 0 1 10 -10 H970 a10 10 0 0 1 10 10 V794 Z" fill="#15803D"/>
+<text x="850" y="783" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">folder_summaries</text>
+<rect x="728" y="802" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="747" y="813" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="772" y="814" font-size="13.5" fill="#0F172A" font-weight="600">summary_id</text>
+<text x="970" y="814" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="728" y="824" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="747" y="835" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="772" y="836" font-size="13.5" fill="#0F172A" font-weight="600">folder_id</text>
+<text x="970" y="836" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="723" y="1274" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="720" y="1270" width="260" height="90" rx="10" fill="#EEFBF2" stroke="#15803D" stroke-width="1.6"/>
+<path d="M720 1304 V1280 a10 10 0 0 1 10 -10 H970 a10 10 0 0 1 10 10 V1304 Z" fill="#15803D"/>
+<text x="850" y="1293" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">folder_permissions</text>
+<rect x="728" y="1312" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="747" y="1323" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="772" y="1324" font-size="13.5" fill="#0F172A" font-weight="600">folder_id</text>
+<text x="970" y="1324" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="728" y="1334" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="747" y="1345" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="772" y="1346" font-size="13.5" fill="#0F172A" font-weight="600">permission_id</text>
+<text x="970" y="1346" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1143" y="884" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1140" y="880" width="260" height="90" rx="10" fill="#EEFBF2" stroke="#15803D" stroke-width="1.6"/>
+<path d="M1140 914 V890 a10 10 0 0 1 10 -10 H1390 a10 10 0 0 1 10 10 V914 Z" fill="#15803D"/>
+<text x="1270" y="903" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">folder_editors</text>
+<rect x="1148" y="922" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1167" y="933" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1192" y="934" font-size="13.5" fill="#0F172A" font-weight="600">folder_id</text>
+<text x="1390" y="934" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1148" y="944" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1167" y="955" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1192" y="956" font-size="13.5" fill="#0F172A" font-weight="600">user_id</text>
+<text x="1390" y="956" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="723" y="894" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="720" y="890" width="260" height="90" rx="10" fill="#EEFBF2" stroke="#15803D" stroke-width="1.6"/>
+<path d="M720 924 V900 a10 10 0 0 1 10 -10 H970 a10 10 0 0 1 10 10 V924 Z" fill="#15803D"/>
+<text x="850" y="913" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">legacy_releases</text>
+<rect x="728" y="932" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="747" y="943" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="772" y="944" font-size="13.5" fill="#0F172A" font-weight="600">folder_id</text>
+<text x="970" y="944" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="728" y="954" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="747" y="965" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="772" y="966" font-size="13.5" fill="#0F172A" font-weight="600">summary_id</text>
+<text x="970" y="966" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1083" y="1274" width="260" height="156" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1080" y="1270" width="260" height="156" rx="10" fill="#EEFBF2" stroke="#15803D" stroke-width="1.6"/>
+<path d="M1080 1304 V1280 a10 10 0 0 1 10 -10 H1330 a10 10 0 0 1 10 10 V1304 Z" fill="#15803D"/>
+<text x="1210" y="1293" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">legacy_collections</text>
+<rect x="1088" y="1312" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="1100" y="1323" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="1132" y="1324" font-size="13.5" fill="#0F172A" font-weight="600">folder_id</text>
+<text x="1330" y="1324" text-anchor="end" font-size="12" fill="#64748B">uuid (no FK)</text>
+<text x="1132" y="1346" font-size="13.5" fill="#0F172A">name</text>
+<text x="1330" y="1346" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="1132" y="1368" font-size="13.5" fill="#0F172A">total</text>
+<text x="1330" y="1368" text-anchor="end" font-size="12" fill="#64748B">int</text>
+<text x="1132" y="1390" font-size="13.5" fill="#0F172A">managers</text>
+<text x="1330" y="1390" text-anchor="end" font-size="12" fill="#64748B">uuid[]</text>
+<text x="1132" y="1412" font-size="13.5" fill="#0F172A">deleted_at</text>
+<text x="1330" y="1412" text-anchor="end" font-size="12" fill="#64748B">timestamptz</text>
+<rect x="1523" y="1274" width="260" height="134" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1520" y="1270" width="260" height="134" rx="10" fill="#FEF0F0" stroke="#B91C1C" stroke-width="1.6"/>
+<path d="M1520 1304 V1280 a10 10 0 0 1 10 -10 H1770 a10 10 0 0 1 10 10 V1304 Z" fill="#B91C1C"/>
+<text x="1650" y="1293" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">permissions</text>
+<rect x="1528" y="1312" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="1540" y="1323" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="1572" y="1324" font-size="13.5" fill="#0F172A" font-weight="600">id</text>
+<text x="1770" y="1324" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="1572" y="1346" font-size="13.5" fill="#0F172A">name</text>
+<text x="1770" y="1346" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="1572" y="1368" font-size="13.5" fill="#0F172A">group_name</text>
+<text x="1770" y="1368" text-anchor="end" font-size="12" fill="#64748B">text (SSO group)</text>
+<text x="1572" y="1390" font-size="13.5" fill="#0F172A">color</text>
+<text x="1770" y="1390" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<rect x="1523" y="144" width="300" height="332" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1520" y="140" width="300" height="332" rx="10" fill="#EEF4FF" stroke="#1D4ED8" stroke-width="1.6"/>
+<path d="M1520 174 V150 a10 10 0 0 1 10 -10 H1810 a10 10 0 0 1 10 10 V174 Z" fill="#1D4ED8"/>
+<text x="1670" y="163" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">users</text>
+<rect x="1528" y="182" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="1540" y="193" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="1572" y="194" font-size="13.5" fill="#0F172A" font-weight="600">id</text>
+<text x="1810" y="194" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="1572" y="216" font-size="13.5" fill="#0F172A">auth_issuer</text>
+<text x="1810" y="216" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="1572" y="238" font-size="13.5" fill="#0F172A">auth_subject</text>
+<text x="1810" y="238" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="1572" y="260" font-size="13.5" fill="#0F172A">username</text>
+<text x="1810" y="260" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="1572" y="282" font-size="13.5" fill="#0F172A">full_name</text>
+<text x="1810" y="282" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="1572" y="304" font-size="13.5" fill="#0F172A">department</text>
+<text x="1810" y="304" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="1572" y="326" font-size="13.5" fill="#0F172A">email</text>
+<text x="1810" y="326" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="1572" y="348" font-size="13.5" fill="#0F172A">is_system</text>
+<text x="1810" y="348" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<text x="1572" y="370" font-size="13.5" fill="#0F172A">is_active</text>
+<text x="1810" y="370" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<text x="1572" y="392" font-size="13.5" fill="#0F172A">mail_alerts</text>
+<text x="1810" y="392" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<text x="1572" y="414" font-size="13.5" fill="#0F172A">mail_activity</text>
+<text x="1810" y="414" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<text x="1572" y="436" font-size="13.5" fill="#0F172A">last_group_keys</text>
+<text x="1810" y="436" text-anchor="end" font-size="12" fill="#64748B">text[]</text>
+<text x="1572" y="458" font-size="13.5" fill="#0F172A">preferences</text>
+<text x="1810" y="458" text-anchor="end" font-size="12" fill="#64748B">jsonb</text>
+<rect x="1913" y="144" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1910" y="140" width="260" height="90" rx="10" fill="#EEF4FF" stroke="#1D4ED8" stroke-width="1.6"/>
+<path d="M1910 174 V150 a10 10 0 0 1 10 -10 H2160 a10 10 0 0 1 10 10 V174 Z" fill="#1D4ED8"/>
+<text x="2040" y="163" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">user_follows</text>
+<rect x="1918" y="182" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1937" y="193" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1962" y="194" font-size="13.5" fill="#0F172A" font-weight="600">follower_id</text>
+<text x="2160" y="194" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1918" y="204" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1937" y="215" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1962" y="216" font-size="13.5" fill="#0F172A" font-weight="600">followed_id</text>
+<text x="2160" y="216" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1913" y="259" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1910" y="255" width="260" height="90" rx="10" fill="#EEF4FF" stroke="#1D4ED8" stroke-width="1.6"/>
+<path d="M1910 289 V265 a10 10 0 0 1 10 -10 H2160 a10 10 0 0 1 10 10 V289 Z" fill="#1D4ED8"/>
+<text x="2040" y="278" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">user_pinned_users</text>
+<rect x="1918" y="297" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1937" y="308" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1962" y="309" font-size="13.5" fill="#0F172A" font-weight="600">user_id</text>
+<text x="2160" y="309" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1918" y="319" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1937" y="330" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1962" y="331" font-size="13.5" fill="#0F172A" font-weight="600">pinned_user_id</text>
+<text x="2160" y="331" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1143" y="554" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1140" y="550" width="260" height="90" rx="10" fill="#EEF4FF" stroke="#1D4ED8" stroke-width="1.6"/>
+<path d="M1140 584 V560 a10 10 0 0 1 10 -10 H1390 a10 10 0 0 1 10 10 V584 Z" fill="#1D4ED8"/>
+<text x="1270" y="573" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">user_fav_summaries</text>
+<rect x="1148" y="592" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1167" y="603" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1192" y="604" font-size="13.5" fill="#0F172A" font-weight="600">user_id</text>
+<text x="1390" y="604" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1148" y="614" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1167" y="625" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1192" y="626" font-size="13.5" fill="#0F172A" font-weight="600">summary_id</text>
+<text x="1390" y="626" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1913" y="654" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1910" y="650" width="260" height="90" rx="10" fill="#EEF4FF" stroke="#1D4ED8" stroke-width="1.6"/>
+<path d="M1910 684 V660 a10 10 0 0 1 10 -10 H2160 a10 10 0 0 1 10 10 V684 Z" fill="#1D4ED8"/>
+<text x="2040" y="673" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">user_fav_labels</text>
+<rect x="1918" y="692" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1937" y="703" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1962" y="704" font-size="13.5" fill="#0F172A" font-weight="600">user_id</text>
+<text x="2160" y="704" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1918" y="714" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1937" y="725" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1962" y="726" font-size="13.5" fill="#0F172A" font-weight="600">label_id</text>
+<text x="2160" y="726" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1913" y="769" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1910" y="765" width="260" height="90" rx="10" fill="#EEF4FF" stroke="#1D4ED8" stroke-width="1.6"/>
+<path d="M1910 799 V775 a10 10 0 0 1 10 -10 H2160 a10 10 0 0 1 10 10 V799 Z" fill="#1D4ED8"/>
+<text x="2040" y="788" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">user_pinned_labels</text>
+<rect x="1918" y="807" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1937" y="818" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1962" y="819" font-size="13.5" fill="#0F172A" font-weight="600">user_id</text>
+<text x="2160" y="819" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1918" y="829" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1937" y="840" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1962" y="841" font-size="13.5" fill="#0F172A" font-weight="600">label_id</text>
+<text x="2160" y="841" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1913" y="884" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1910" y="880" width="260" height="90" rx="10" fill="#EEF4FF" stroke="#1D4ED8" stroke-width="1.6"/>
+<path d="M1910 914 V890 a10 10 0 0 1 10 -10 H2160 a10 10 0 0 1 10 10 V914 Z" fill="#1D4ED8"/>
+<text x="2040" y="903" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">user_pinned_permissions</text>
+<rect x="1918" y="922" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1937" y="933" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1962" y="934" font-size="13.5" fill="#0F172A" font-weight="600">user_id</text>
+<text x="2160" y="934" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1918" y="944" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1937" y="955" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1962" y="956" font-size="13.5" fill="#0F172A" font-weight="600">permission_id</text>
+<text x="2160" y="956" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1913" y="489" width="260" height="134" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1910" y="485" width="260" height="134" rx="10" fill="#EEF4FF" stroke="#1D4ED8" stroke-width="1.6"/>
+<path d="M1910 519 V495 a10 10 0 0 1 10 -10 H2160 a10 10 0 0 1 10 10 V519 Z" fill="#1D4ED8"/>
+<text x="2040" y="508" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">summary_templates</text>
+<rect x="1918" y="527" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="1930" y="538" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="1962" y="539" font-size="13.5" fill="#0F172A" font-weight="600">id</text>
+<text x="2160" y="539" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1918" y="549" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#1D4ED8"/>
+<text x="1930" y="560" text-anchor="middle" font-size="10" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="1962" y="561" font-size="13.5" fill="#0F172A">user_id</text>
+<text x="2160" y="561" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="1962" y="583" font-size="13.5" fill="#0F172A">name</text>
+<text x="2160" y="583" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="1962" y="605" font-size="13.5" fill="#0F172A">data</text>
+<text x="2160" y="605" text-anchor="end" font-size="12" fill="#64748B">jsonb</text>
+<rect x="1913" y="374" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1910" y="370" width="260" height="90" rx="10" fill="#EEF4FF" stroke="#1D4ED8" stroke-width="1.6"/>
+<path d="M1910 404 V380 a10 10 0 0 1 10 -10 H2160 a10 10 0 0 1 10 10 V404 Z" fill="#1D4ED8"/>
+<text x="2040" y="393" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">whats_new_seen</text>
+<rect x="1918" y="412" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1937" y="423" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1962" y="424" font-size="13.5" fill="#0F172A" font-weight="600">user_id</text>
+<text x="2160" y="424" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1918" y="434" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="1930" y="445" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="1962" y="446" font-size="13.5" fill="#0F172A" font-weight="600">version</text>
+<text x="2160" y="446" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<rect x="2253" y="554" width="260" height="156" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="2250" y="550" width="260" height="156" rx="10" fill="#EEF4FF" stroke="#1D4ED8" stroke-width="1.6"/>
+<path d="M2250 584 V560 a10 10 0 0 1 10 -10 H2500 a10 10 0 0 1 10 10 V584 Z" fill="#1D4ED8"/>
+<text x="2380" y="573" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">user_groups</text>
+<rect x="2258" y="592" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="2270" y="603" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="2302" y="604" font-size="13.5" fill="#0F172A" font-weight="600">id</text>
+<text x="2500" y="604" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="2258" y="614" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#1D4ED8"/>
+<text x="2270" y="625" text-anchor="middle" font-size="10" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="2302" y="626" font-size="13.5" fill="#0F172A">owner_id</text>
+<text x="2500" y="626" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="2302" y="648" font-size="13.5" fill="#0F172A">name</text>
+<text x="2500" y="648" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="2302" y="670" font-size="13.5" fill="#0F172A">is_favorite</text>
+<text x="2500" y="670" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<text x="2302" y="692" font-size="13.5" fill="#0F172A">is_shared</text>
+<text x="2500" y="692" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<rect x="2253" y="744" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="2250" y="740" width="260" height="90" rx="10" fill="#EEF4FF" stroke="#1D4ED8" stroke-width="1.6"/>
+<path d="M2250 774 V750 a10 10 0 0 1 10 -10 H2500 a10 10 0 0 1 10 10 V774 Z" fill="#1D4ED8"/>
+<text x="2380" y="763" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">user_group_users</text>
+<rect x="2258" y="782" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="2277" y="793" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="2302" y="794" font-size="13.5" fill="#0F172A" font-weight="600">group_id</text>
+<text x="2500" y="794" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="2258" y="804" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="2277" y="815" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="2302" y="816" font-size="13.5" fill="#0F172A" font-weight="600">user_id</text>
+<text x="2500" y="816" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="2253" y="874" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="2250" y="870" width="260" height="90" rx="10" fill="#EEF4FF" stroke="#1D4ED8" stroke-width="1.6"/>
+<path d="M2250 904 V880 a10 10 0 0 1 10 -10 H2500 a10 10 0 0 1 10 10 V904 Z" fill="#1D4ED8"/>
+<text x="2380" y="893" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">user_group_permissions</text>
+<rect x="2258" y="912" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="2277" y="923" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="2302" y="924" font-size="13.5" fill="#0F172A" font-weight="600">group_id</text>
+<text x="2500" y="924" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="2258" y="934" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="2277" y="945" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="2302" y="946" font-size="13.5" fill="#0F172A" font-weight="600">permission_id</text>
+<text x="2500" y="946" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="2253" y="1014" width="260" height="200" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="2250" y="1010" width="260" height="200" rx="10" fill="#F4F0FF" stroke="#6D28D9" stroke-width="1.6"/>
+<path d="M2250 1044 V1020 a10 10 0 0 1 10 -10 H2500 a10 10 0 0 1 10 10 V1044 Z" fill="#6D28D9"/>
+<text x="2380" y="1033" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">queries</text>
+<rect x="2258" y="1052" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="2270" y="1063" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="2302" y="1064" font-size="13.5" fill="#0F172A" font-weight="600">id</text>
+<text x="2500" y="1064" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="2258" y="1074" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#6D28D9"/>
+<text x="2270" y="1085" text-anchor="middle" font-size="10" font-weight="700" fill="#6D28D9">FK</text>
+<text x="2302" y="1086" font-size="13.5" fill="#0F172A">owner_id</text>
+<text x="2500" y="1086" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="2302" y="1108" font-size="13.5" fill="#0F172A">name</text>
+<text x="2500" y="1108" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="2302" y="1130" font-size="13.5" fill="#0F172A">kind</text>
+<text x="2500" y="1130" text-anchor="end" font-size="12" fill="#64748B">simple | advanced</text>
+<text x="2302" y="1152" font-size="13.5" fill="#0F172A">search</text>
+<text x="2500" y="1152" text-anchor="end" font-size="12" fill="#64748B">jsonb</text>
+<text x="2302" y="1174" font-size="13.5" fill="#0F172A">is_favorite</text>
+<text x="2500" y="1174" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<text x="2302" y="1196" font-size="13.5" fill="#0F172A">is_shared</text>
+<text x="2500" y="1196" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<rect x="1913" y="1014" width="260" height="178" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1910" y="1010" width="260" height="178" rx="10" fill="#F4F0FF" stroke="#6D28D9" stroke-width="1.6"/>
+<path d="M1910 1044 V1020 a10 10 0 0 1 10 -10 H2160 a10 10 0 0 1 10 10 V1044 Z" fill="#6D28D9"/>
+<text x="2040" y="1033" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">query_alerts</text>
+<rect x="1918" y="1052" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="1930" y="1063" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="1962" y="1064" font-size="13.5" fill="#0F172A" font-weight="600">id</text>
+<text x="2160" y="1064" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1918" y="1074" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#6D28D9"/>
+<text x="1930" y="1085" text-anchor="middle" font-size="10" font-weight="700" fill="#6D28D9">FK</text>
+<text x="1962" y="1086" font-size="13.5" fill="#0F172A">query_id</text>
+<text x="2160" y="1086" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1918" y="1096" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#6D28D9"/>
+<text x="1930" y="1107" text-anchor="middle" font-size="10" font-weight="700" fill="#6D28D9">FK</text>
+<text x="1962" y="1108" font-size="13.5" fill="#0F172A">user_id</text>
+<text x="2160" y="1108" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="1962" y="1130" font-size="13.5" fill="#0F172A">is_active</text>
+<text x="2160" y="1130" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<text x="1962" y="1152" font-size="13.5" fill="#0F172A">is_mail</text>
+<text x="2160" y="1152" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<text x="1962" y="1174" font-size="13.5" fill="#0F172A">is_digest</text>
+<text x="2160" y="1174" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<rect x="1523" y="1004" width="260" height="90" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1520" y="1000" width="260" height="90" rx="10" fill="#F4F0FF" stroke="#6D28D9" stroke-width="1.6"/>
+<path d="M1520 1034 V1010 a10 10 0 0 1 10 -10 H1770 a10 10 0 0 1 10 10 V1034 Z" fill="#6D28D9"/>
+<text x="1650" y="1023" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">query_alert_hits</text>
+<rect x="1528" y="1042" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1547" y="1053" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1572" y="1054" font-size="13.5" fill="#0F172A" font-weight="600">alert_id</text>
+<text x="1770" y="1054" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1528" y="1064" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="1547" y="1075" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="1572" y="1076" font-size="13.5" fill="#0F172A" font-weight="600">summary_id</text>
+<text x="1770" y="1076" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1523" y="644" width="290" height="310" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="1520" y="640" width="290" height="310" rx="10" fill="#F4F0FF" stroke="#6D28D9" stroke-width="1.6"/>
+<path d="M1520 674 V650 a10 10 0 0 1 10 -10 H1800 a10 10 0 0 1 10 10 V674 Z" fill="#6D28D9"/>
+<text x="1665" y="663" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">notifications</text>
+<rect x="1528" y="682" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="1540" y="693" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="1572" y="694" font-size="13.5" fill="#0F172A" font-weight="600">id</text>
+<text x="1800" y="694" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1528" y="704" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#6D28D9"/>
+<text x="1540" y="715" text-anchor="middle" font-size="10" font-weight="700" fill="#6D28D9">FK</text>
+<text x="1572" y="716" font-size="13.5" fill="#0F172A">user_id</text>
+<text x="1800" y="716" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="1572" y="738" font-size="13.5" fill="#0F172A">kind</text>
+<text x="1800" y="738" text-anchor="end" font-size="12" fill="#64748B">alert | comment | …</text>
+<text x="1572" y="760" font-size="13.5" fill="#0F172A">text</text>
+<text x="1800" y="760" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<rect x="1528" y="770" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#6D28D9"/>
+<text x="1540" y="781" text-anchor="middle" font-size="10" font-weight="700" fill="#6D28D9">FK</text>
+<text x="1572" y="782" font-size="13.5" fill="#0F172A">summary_id</text>
+<text x="1800" y="782" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1528" y="792" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#6D28D9"/>
+<text x="1540" y="803" text-anchor="middle" font-size="10" font-weight="700" fill="#6D28D9">FK</text>
+<text x="1572" y="804" font-size="13.5" fill="#0F172A">alert_id</text>
+<text x="1800" y="804" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1528" y="814" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#6D28D9"/>
+<text x="1540" y="825" text-anchor="middle" font-size="10" font-weight="700" fill="#6D28D9">FK</text>
+<text x="1572" y="826" font-size="13.5" fill="#0F172A">comment_id</text>
+<text x="1800" y="826" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="1528" y="836" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#6D28D9"/>
+<text x="1540" y="847" text-anchor="middle" font-size="10" font-weight="700" fill="#6D28D9">FK</text>
+<text x="1572" y="848" font-size="13.5" fill="#0F172A">created_by</text>
+<text x="1800" y="848" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="1572" y="870" font-size="13.5" fill="#0F172A">viewed_at</text>
+<text x="1800" y="870" text-anchor="end" font-size="12" fill="#64748B">timestamptz</text>
+<text x="1572" y="892" font-size="13.5" fill="#0F172A">mail</text>
+<text x="1800" y="892" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<text x="1572" y="914" font-size="13.5" fill="#0F172A">digest</text>
+<text x="1800" y="914" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<text x="1572" y="936" font-size="13.5" fill="#0F172A">mail_attempts</text>
+<text x="1800" y="936" text-anchor="end" font-size="12" fill="#64748B">smallint</text>
+<rect x="2253" y="144" width="260" height="222" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="2250" y="140" width="260" height="222" rx="10" fill="#FDEFF6" stroke="#BE185D" stroke-width="1.6"/>
+<path d="M2250 174 V150 a10 10 0 0 1 10 -10 H2500 a10 10 0 0 1 10 10 V174 Z" fill="#BE185D"/>
+<text x="2380" y="163" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">pouch_formats</text>
+<rect x="2258" y="182" width="24" height="15" rx="4" fill="#0F172A" stroke="#0F172A"/>
+<text x="2270" y="193" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+<text x="2302" y="194" font-size="13.5" fill="#0F172A" font-weight="600">id</text>
+<text x="2500" y="194" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="2258" y="204" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#BE185D"/>
+<text x="2270" y="215" text-anchor="middle" font-size="10" font-weight="700" fill="#BE185D">FK</text>
+<text x="2302" y="216" font-size="13.5" fill="#0F172A">owner_id</text>
+<text x="2500" y="216" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="2302" y="238" font-size="13.5" fill="#0F172A">name</text>
+<text x="2500" y="238" text-anchor="end" font-size="12" fill="#64748B">text</text>
+<text x="2302" y="260" font-size="13.5" fill="#0F172A">mode</text>
+<text x="2500" y="260" text-anchor="end" font-size="12" fill="#64748B">perSummary | combined</text>
+<text x="2302" y="282" font-size="13.5" fill="#0F172A">doc</text>
+<text x="2500" y="282" text-anchor="end" font-size="12" fill="#64748B">jsonb</text>
+<text x="2302" y="304" font-size="13.5" fill="#0F172A">page</text>
+<text x="2500" y="304" text-anchor="end" font-size="12" fill="#64748B">jsonb</text>
+<text x="2302" y="326" font-size="13.5" fill="#0F172A">is_favorite</text>
+<text x="2500" y="326" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<text x="2302" y="348" font-size="13.5" fill="#0F172A">is_shared</text>
+<text x="2500" y="348" text-anchor="end" font-size="12" fill="#64748B">bool</text>
+<rect x="2253" y="404" width="260" height="112" rx="10" fill="#0F172A" opacity="0.07"/>
+<rect x="2250" y="400" width="260" height="112" rx="10" fill="#FDEFF6" stroke="#BE185D" stroke-width="1.6"/>
+<path d="M2250 434 V410 a10 10 0 0 1 10 -10 H2500 a10 10 0 0 1 10 10 V434 Z" fill="#BE185D"/>
+<text x="2380" y="423" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">pouch_format_members</text>
+<rect x="2258" y="442" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="2277" y="453" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="2302" y="454" font-size="13.5" fill="#0F172A" font-weight="600">format_id</text>
+<text x="2500" y="454" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<rect x="2258" y="464" width="38" height="15" rx="4" fill="#475569" stroke="#475569"/>
+<text x="2277" y="475" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">PK FK</text>
+<text x="2302" y="476" font-size="13.5" fill="#0F172A" font-weight="600">user_id</text>
+<text x="2500" y="476" text-anchor="end" font-size="12" fill="#64748B">uuid</text>
+<text x="2302" y="498" font-size="13.5" fill="#0F172A">role</text>
+<text x="2500" y="498" text-anchor="end" font-size="12" fill="#64748B">viewer | editor</text>
+<rect x="40" y="1580" width="18" height="18" rx="4" fill="#B45309"/>
+<text x="66" y="1594" font-size="15" fill="#334155">Summaries</text>
+<rect x="156.60000000000002" y="1580" width="18" height="18" rx="4" fill="#0F766E"/>
+<text x="182.60000000000002" y="1594" font-size="15" fill="#334155">Catalog (types, fields, labels)</text>
+<rect x="436" y="1580" width="18" height="18" rx="4" fill="#B91C1C"/>
+<text x="462" y="1594" font-size="15" fill="#334155">Permissions</text>
+<rect x="567.4" y="1580" width="18" height="18" rx="4" fill="#15803D"/>
+<text x="593.4" y="1594" font-size="15" fill="#334155">Folders &amp; legacy staging</text>
+<rect x="795" y="1580" width="18" height="18" rx="4" fill="#1D4ED8"/>
+<text x="821" y="1594" font-size="15" fill="#334155">Users &amp; personal state</text>
+<rect x="1007.8" y="1580" width="18" height="18" rx="4" fill="#6D28D9"/>
+<text x="1033.8" y="1594" font-size="15" fill="#334155">Queries, alerts &amp; notifications</text>
+<rect x="1287.1999999999998" y="1580" width="18" height="18" rx="4" fill="#BE185D"/>
+<text x="1313.1999999999998" y="1594" font-size="15" fill="#334155">Pouch (Word export)</text>
+<text x="1507.7999999999997" y="1594" font-size="15" fill="#64748B">one</text>
+<path d="M1541.7999999999997 1589 H1577.7999999999997 M1568.7999999999997 1581 V1597" stroke="#64748B" stroke-width="2"/>
+<text x="1593.7999999999997" y="1594" font-size="15" fill="#64748B">many</text>
+<path d="M1635.7999999999997 1589 H1671.7999999999997 M1655.7999999999997 1589 L1671.7999999999997 1581 M1655.7999999999997 1589 L1671.7999999999997 1597" stroke="#64748B" stroke-width="2" fill="none"/>
+<text x="1687.7999999999997" y="1594" font-size="15" fill="#64748B">· lines take the colour of the table they point to · created_at / updated_at not shown</text>
+</svg>

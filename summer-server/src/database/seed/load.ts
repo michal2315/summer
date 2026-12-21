@@ -298,7 +298,7 @@ export async function seedLoad(db: Db, opts: LoadOptions = DEFAULT_LOAD, now = D
       return { id, course, groups, eligible, type, eventAt };
     };
 
-    let sumaroonCount = 0;
+    const sumaroonRows: (typeof s.sumaroons.$inferInsert)[] = [];
     let runningCount = 0;
     for (let i = 0; i < opts.summaries; i++) makeSummary('summary');
     for (let i = 0; i < opts.runningSummaries; i++) {
@@ -310,41 +310,27 @@ export async function seedLoad(db: Db, opts: LoadOptions = DEFAULT_LOAD, now = D
       const span = Date.parse(header.rangeEnd!) - start;
       const n = int(3, 25);
       for (let j = 0; j < n; j++) {
-        // Sumaroons inherit the series' permissions; a few narrow it with a year group.
-        const narrowed = running.eligible.filter((a) => a.groups.includes('year-1'));
-        const extra = r() < 0.15 && narrowed.length && !running.groups.includes('year-1') ? ['year-1'] : [];
-        const author = pick(extra.length ? narrowed : running.eligible);
+        // Sumaroons are written by the running summary's editors: a few of the people who can see it.
+        const author = pick(running.eligible);
+        editorRows.push({ summaryId: running.id, userId: author.id });
         // A series still running today only has entries up to now.
-        const eventAt = Math.min(start + Math.floor(((j + r()) / n) * span), now - (n - j) * 3_600_000);
+        const eventAt = Math.max(start, Math.min(start + Math.floor(((j + r()) / n) * span), now - (n - j) * 3_600_000));
         const html = `<p>${Array.from({ length: int(1, 3) }, () => pick(SENTENCES)).join(' ')}</p>`;
-        const id = randomUUID();
-        summaryRows.push({
-          id,
-          kind: 'sumaroon',
-          parentId: running.id,
-          title: `${j + 1}. ${pick(TOPICS)}`,
+        sumaroonRows.push({
+          runningSummaryId: running.id,
+          date: new Date(eventAt).toISOString().slice(0, 10),
           contentHtml: html,
           contentText: htmlToText(html),
-          department: running.course.dept.name,
-          contentTypeId: running.type.id,
-          eventDate: new Date(eventAt),
-          eventHasTime: true,
-          link: r() < 0.5 ? `https://example-university.edu/books/${int(1, 500)}#p${j + 1}` : null,
+          link: r() < 0.5 ? `https://example-university.edu/books/${int(1, 500)}#p${j + 1}` : '',
           createdBy: author.id,
           createdAt: past(eventAt + 3_600_000),
           updatedAt: past(eventAt + 3_600_000),
         });
-        for (const g of extra) permRows.push({ summaryId: id, permissionId: permByGroup.get(g)! });
-        editorRows.push({ summaryId: id, userId: author.id });
-        for (const v of fieldValuesFor(running.type, running.course.name, eventAt)) fieldValueRows.push({ summaryId: id, ...v });
-        addSocial(id, eventAt);
-        sumaroonCount++;
       }
     }
 
-    // Running summaries before their sumaroons: the kind trigger checks the parent row exists.
-    summaryRows.sort((a, b) => (a.kind === 'sumaroon' ? 1 : 0) - (b.kind === 'sumaroon' ? 1 : 0));
     await insertChunked(summaryRows, (rows) => tx.insert(s.summaries).values(rows));
+    await insertChunked(sumaroonRows, (rows) => tx.insert(s.sumaroons).values(rows));
     await insertChunked(permRows, (rows) => tx.insert(s.summaryPermissions).values(rows));
     await insertChunked(editorRows, (rows) => tx.insert(s.summaryEditors).values(rows).onConflictDoNothing());
     await insertChunked(labelRows, (rows) => tx.insert(s.summaryLabels).values(rows));
@@ -410,9 +396,9 @@ export async function seedLoad(db: Db, opts: LoadOptions = DEFAULT_LOAD, now = D
       users: genUsers.length,
       fields: fieldRows.length,
       contentTypes: newTypes.length,
-      summaries: summaryRows.length - runningCount - sumaroonCount,
+      summaries: summaryRows.length - runningCount,
       runningSummaries: runningCount,
-      sumaroons: sumaroonCount,
+      sumaroons: sumaroonRows.length,
       fieldValues: fieldValueRows.length,
       labels: labelId.size,
       comments: commentRows.length,

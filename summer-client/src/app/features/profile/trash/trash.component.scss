@@ -1,0 +1,27 @@
+@use '../shelf-cards' as *;
+@use 'tokens' as *;
+
+.card {
+  gap: 10px;
+  max-width: 340px;
+}
+
+
+.type {
+  flex: 0 0 auto;
+  color: $gray;
+  font-size: 12px;
+}
+
+.tag {
+  flex: 0 0 auto;
+  font-size: 11px;
+  padding: 0 5px;
+  border-radius: $radius-sm;
+  background: $border-color;
+  color: $dark-gray;
+}
+
+.soon {
+  color: $error-color;
+}

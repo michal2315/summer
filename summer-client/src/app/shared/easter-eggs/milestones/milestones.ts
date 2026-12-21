@@ -2,7 +2,8 @@ import { SUMMARY_COLORS } from '../../models/colors';
 
 /**
  * Display data for the profile milestones, in display order. Whether each is earned is decided by the server
- * (summer-server src/milestones/milestones.repository.ts), over all of the author's published summaries — keep the ids in sync.
+ * (summer-server src/milestones/milestones.repository.ts), over the author's published, non-deleted summaries — keep
+ * the ids in sync.
  */
 export interface Milestone {
   id: string;
@@ -13,44 +14,24 @@ export interface Milestone {
 }
 
 export const MILESTONES: Milestone[] = [
-  // ---- how many ----
-  { id: 'first', emoji: '🌱', title: 'צעד ראשון', hint: 'פרסום התמצית הראשונה' },
-  { id: 'ten', emoji: '🔟', title: 'עשירייה', hint: '10 תמציות שפורסמו' },
-  { id: 'fifty', emoji: '🏅', title: 'חצי מאה', hint: '50 תמציות שפורסמו' },
-  { id: 'hundred', emoji: '💯', title: 'מאה!', hint: '100 תמציות שפורסמו' },
-
-  // ---- when ----
-  { id: 'night-owl', emoji: '🦉', title: 'ינשוף לילה', hint: 'תמצית שנכתבה בין חצות ל-5 בבוקר' },
-  { id: 'early-bird', emoji: '🐦', title: 'הציפור המוקדמת', hint: 'תמצית שנכתבה בין 5 ל-7 בבוקר' },
-  { id: 'midnight', emoji: '🕛', title: 'חצות בדיוק', hint: 'תמצית שנכתבה ב-00:00' },
-  { id: 'weekend', emoji: '🏖️', title: 'גם בשבת?!', hint: 'תמצית שנכתבה בשבת' },
-  { id: 'summer', emoji: '☀️', title: 'שמש של קיץ', hint: 'תמצית שנכתבה ביולי או באוגוסט' },
-  { id: 'birthday', emoji: '🎂', title: 'יום הולדת ל-Summer', hint: 'תמצית שנכתבה ב-24 באוקטובר, יום ההולדת של Summer' },
-  { id: 'streak', emoji: '🔥', title: '7 ימים ברצף', hint: 'תמציות ב-7 ימים רצופים' },
-  { id: 'full-week', emoji: '📅', title: 'שבוע מלא', hint: 'תמציות ב-5 ימים שונים באותו שבוע' },
-  { id: 'live', emoji: '⚡', title: 'בזמן אמת', hint: 'תמצית שנכתבה ביום האירוע עצמו' },
-  { id: 'archaeology', emoji: '⏳', title: 'ארכיאולוגיה', hint: 'תמצית על אירוע שקרה יותר משנה לפני שנכתבה' },
-  { id: 'rewrite', emoji: '📝', title: 'שכתוב', hint: 'עריכת תמצית יותר מחודש אחרי שנכתבה' },
+  // ---- how much, how often ----
+  { id: 'm2-five-hundred', emoji: '🏆', title: 'חמש מאות', hint: '500 תמציות שפורסמו' },
+  { id: 'm2-month-streak', emoji: '🔥', title: 'חודש ברצף', hint: 'תמציות ב-30 ימים רצופים' },
+  { id: 'm2-forty-weeks', emoji: '📆', title: '40 שבועות', hint: 'תמצית ב-40 שבועות שונים באותה שנה' },
+  { id: 'm2-busy-day', emoji: '⚡', title: 'יום עמוס', hint: '15 תמציות באותו יום' },
+  { id: 'm2-year-streak', emoji: '🗓️', title: 'שנה ברצף', hint: 'תמציות ב-12 חודשים רצופים' },
+  { id: 'm2-night-shift', emoji: '🦉', title: 'משמרת לילה', hint: '5 תמציות שפורסמו בין חצות ל-1:00' },
 
   // ---- what ----
-  { id: 'marathon', emoji: '🏃', title: 'מרתון', hint: 'פתיחת תמצית רצף' },
-  { id: 'long-run', emoji: '🔁', title: 'רצף ארוך', hint: 'תמצית רצף עם 20 תמציתוניות ומעלה' },
-  { id: 'linked', emoji: '🔗', title: 'הכול מקושר', hint: 'תמציתונית עם קישור' },
-  { id: 'rainbow', emoji: '🌈', title: 'קשת בענן', hint: 'תמציות ב-5 צבעים שונים' },
-  { id: 'all-colors', emoji: '🎨', title: 'כל הצבעים', hint: `תמציות בכל ${SUMMARY_COLORS.length} הצבעים` },
-  { id: 'all-types', emoji: '🧩', title: 'כל הסוגים', hint: 'תמציות מכל סוגי התוכן' },
-  { id: 'labels', emoji: '🏷️', title: 'אספנות תגיות', hint: '10 תגיות שונות בתמציות' },
-  { id: 'files', emoji: '📎', title: 'אספנות קבצים', hint: 'תמצית עם 3 קבצים מצורפים ומעלה' },
-  { id: 'team', emoji: '🤝', title: 'עבודת צוות', hint: 'תיוג 5 אנשים ומעלה בתמצית אחת' },
-  { id: 'organized', emoji: '🗂️', title: 'סדר מופתי', hint: '3 תמציות שלך מסודרות בתיקיות' },
-
-  // ---- how long ----
-  { id: 'epic', emoji: '📜', title: 'אפוס', hint: 'תמצית של יותר מ-5,000 תווים' },
-  { id: 'tldr', emoji: '✂️', title: 'TL;DR', hint: 'תמצית של פחות מ-140 תווים' },
-  { id: 'exactly-100', emoji: '📏', title: 'בדיוק 100', hint: 'תמצית של 100 תווים בדיוק' },
+  { id: 'm2-every-type', emoji: '🧩', title: 'כל הסוגים, לעומק', hint: 'לפחות 10 תמציות מכל סוג תוכן' },
+  { id: 'm2-every-color', emoji: '🎨', title: 'כל הצבעים', hint: `תמציות בכל ${SUMMARY_COLORS.length} הצבעים` },
+  { id: 'm2-attached', emoji: '📎', title: 'הכול מתועד', hint: '20 תמציות עם קובץ מצורף' },
+  { id: 'm2-hundred-run', emoji: '🏃', title: 'מאה בריצה אחת', hint: 'תמצית רצף עם 100 תמציתוניות' },
+  { id: 'm2-ten-runs', emoji: '🔁', title: 'עשרה רצפים', hint: '10 תמציות רצף עם 20 תמציתוניות לפחות בכל אחת' },
 
   // ---- people ----
-  { id: 'talk', emoji: '💬', title: 'על זה מדברים', hint: 'תמצית עם 5 תגובות ומעלה' },
-  { id: 'self-talk', emoji: '🪞', title: 'שיחה עם עצמי', hint: 'תגובה על תמצית שלך' },
-  { id: 'popular', emoji: '👀', title: 'כולם קוראים', hint: 'תמצית ש-20 אנשים צפו בה' },
+  { id: 'm2-crowd-favorite', emoji: '⭐', title: 'אהובת הקהל', hint: 'תמצית ש-50 משתמשים שונים סימנו כמועדפת' },
+  { id: 'm2-followers', emoji: '👥', title: 'קהל עוקבים', hint: '25 עוקבים' },
+  { id: 'm2-discussion', emoji: '💬', title: 'דיון סוער', hint: 'תמצית עם 30 תגובות מ-10 אנשים שונים לפחות' },
+  { id: 'm2-tagged', emoji: '🏷️', title: 'כולם מתייגים', hint: 'תיוג בתמציות של 30 משתמשים שונים' },
 ];

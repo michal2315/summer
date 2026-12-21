@@ -1,6 +1,6 @@
-import { ApiSummary } from './api-types';
+import { ApiSumaroon, ApiSummary } from './api-types';
 import { config } from './config';
-import type { SummaryBrief, SummaryFull } from './schemas';
+import type { Sumaroon, SummaryBrief, SummaryFull } from './schemas';
 
 // ---------------------------------------------------------------- dates (Summer's calendar days are in its time zone)
 
@@ -77,7 +77,6 @@ export function summaryBrief(s: ApiSummary): SummaryBrief {
     department: s.department || undefined,
     contentType: s.contentType?.displayName,
     labels: s.labels.map((l) => l.name),
-    runningSummary: s.parent ? { id: s.parent._id, title: s.parent.title } : undefined,
     range: s.kind === 'running' ? { from: s.rangeStart, to: s.rangeEnd } : undefined,
     sumaroonCount: s.kind === 'running' ? s.sumaroonCount : undefined,
     snippet: snippet(s.content),
@@ -107,11 +106,23 @@ export function summaryFull(s: ApiSummary): SummaryFull {
     taggedPermissions: s.taggedPermissions.map((p) => ({ id: p._id, name: p.name })),
     folders: s.folders.map((f) => ({ id: f._id, name: f.name })),
     files: s.files,
-    link: s.link || undefined,
-    runningSummary: s.parent ? { id: s.parent._id, title: s.parent.title, range: { from: s.parent.rangeStart, to: s.parent.rangeEnd } } : undefined,
     range: s.kind === 'running' ? { from: s.rangeStart, to: s.rangeEnd } : undefined,
     sumaroonCount: s.kind === 'running' ? s.sumaroonCount : undefined,
     canEdit: s.canEdit,
     comments: s.comments.map((c) => ({ id: c._id, author: c.user?.fullName, date: localDateTime(c.creationDate), content: htmlToText(c.content) })),
+  };
+}
+
+/** One sumaroon, its content as plain text. */
+export function sumaroonOut(m: ApiSumaroon): Sumaroon {
+  return {
+    id: m._id,
+    runningSummaryId: m.runningSummaryId,
+    date: m.date,
+    link: m.link || undefined,
+    content: htmlToText(m.content),
+    author: { id: m.user._id, name: m.user.fullName },
+    created: localDateTime(m.creationDate),
+    modified: localDateTime(m.modifyDate),
   };
 }

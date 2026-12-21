@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 
 /**
  * Where "back" on a running summary page goes: the page the user came from (feed, search, profile…), captured on
- * entry. Moving around inside the running summary (opening sumaroons, full screen and back) doesn't overwrite it.
+ * entry. Moving around inside the running summary doesn't overwrite it.
  */
 @Injectable({ providedIn: 'root' })
 export class RunningBackService {

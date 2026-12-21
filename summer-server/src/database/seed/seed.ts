@@ -315,34 +315,25 @@ export async function seed(db: Db, now = Date.now()): Promise<void> {
       { summaryId: running.id, fieldId: f(6), value: 'מבני נתונים — ספר הקורס' },
       { summaryId: running.id, fieldId: f(7), value: '3' },
     ]);
+    // dlevi writes in it too: sumaroons are written by the running summary's editors.
+    await tx.insert(s.summaryEditors).values({ summaryId: running.id, userId: user('dlevi').id });
     const paragraphs = [
-      { title: '3.1 עצי חיפוש בינאריים', author: 'mgolan', offset: -30, extra: [] as string[] },
-      { title: '3.2 סיבובים', author: 'dlevi', offset: -20, extra: [] as string[] },
-      { title: '3.3 עצי AVL', author: 'mgolan', offset: -10, extra: ['year-1'] },
+      { anchor: '3.1', author: 'mgolan', offset: -30 },
+      { anchor: '3.2', author: 'dlevi', offset: -20 },
+      { anchor: '3.3', author: 'mgolan', offset: -10 },
     ];
     for (const p of paragraphs) {
       const html = `<p>${pick(PARAGRAPHS)}</p>`;
-      const [row] = await tx
-        .insert(s.summaries)
-        .values({
-          kind: 'sumaroon',
-          parentId: running.id,
-          title: p.title,
-          contentHtml: html,
-          contentText: htmlToText(html),
-          department: DEPARTMENT['cs-faculty'],
-          contentTypeId: textbook.id,
-          eventDate: new Date(now + p.offset * DAY),
-          eventHasTime: true,
-          link: `https://example-university.edu/books/ds/ch3#${p.title.split(' ')[0]}`,
-          createdBy: user(p.author).id,
-          createdAt: new Date(now + p.offset * DAY + 3_600_000),
-          updatedAt: new Date(now + p.offset * DAY + 3_600_000),
-        })
-        .returning({ id: s.summaries.id });
-      await tx.insert(s.summaryEditors).values({ summaryId: row.id, userId: user(p.author).id });
-      if (p.extra.length) await tx.insert(s.summaryPermissions).values(p.extra.map((g) => ({ summaryId: row.id, permissionId: perm(g) })));
-      await tx.insert(s.summaryFields).values({ summaryId: row.id, fieldId: f(6), value: 'מבני נתונים — ספר הקורס' });
+      await tx.insert(s.sumaroons).values({
+        runningSummaryId: running.id,
+        date: day(p.offset),
+        contentHtml: html,
+        contentText: htmlToText(html),
+        link: `https://example-university.edu/books/ds/ch3#${p.anchor}`,
+        createdBy: user(p.author).id,
+        createdAt: new Date(now + p.offset * DAY + 3_600_000),
+        updatedAt: new Date(now + p.offset * DAY + 3_600_000),
+      });
     }
 
     await tx.insert(s.userFollows).values({ followerId: mgolan.id, followedId: user('dlevi').id });
